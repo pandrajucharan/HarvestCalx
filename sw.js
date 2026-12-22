@@ -1,5 +1,5 @@
-const CACHE = "harvestcalx-v4";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./logo.jpg"];
+const CACHE = "harvestcalx-v5";
+const ASSETS = ["./", "./index.html", "./lists.html", "./manifest.json", "./logo.jpg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

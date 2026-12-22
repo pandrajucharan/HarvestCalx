@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#d98a00" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
+  <title>Customer Lists — HarvestCalx</title>
+  <style>
+    :root {
+      --bg: #f6f1e6;
+      --bg-top: #ece3cf;
+      --surface: #fffdf8;
+      --surface-soft: #f9f4e8;
+      --primary: #c97a00;
+      --primary-dark: #9c5d00;
+      --primary-light: #fef2d6;
+      --olive: #3b4722;
+      --olive-light: #eaeee0;
+      --text: #2c281c;
+      --muted: #665f4d;
+      --border: #dfd4be;
+      --danger: #b42318;
+      --danger-soft: #fee4e2;
+      --shadow: 0 6px 20px rgba(59, 46, 20, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 240px);
+      color: var(--text);
+      padding: 16px 12px 48px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--olive);
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .back-link {
+      text-decoration: none;
+      background: var(--olive);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .tabs {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--olive);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .tab-count {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 500;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .search-row {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    input[type="text"],
+    input[type="search"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      color: var(--text);
+      background: #fff;
+      font-family: inherit;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(201, 122, 0, 0.16);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--olive-light);
+      color: var(--olive);
+      border: 1px solid #cbd3b8;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--olive);
+      margin-top: 2px;
+    }
+
+    .stat-val.money {
+      color: var(--primary-dark);
+    }
+
+    .rename-editor {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .rename-editor.open {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bill-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .bill-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .bill-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--olive);
+    }
+
+    .bill-amt {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .bill-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 4px 10px;
+      margin-bottom: 8px;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #f0d08a;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 8px;
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--olive);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="logo.jpg" alt="HarvestCalx" />
+        <div>
+          <h1>Saved Customer Lists</h1>
+          <span>HarvestCalx • Offline Storage</span>
+        </div>
+      </div>
+      <a href="index.html" class="back-link">&larr; Back to Calculator</a>
+    </header>
+
+    <section class="card">
+      <div class="tabs" id="listTabs"></div>
+
+      <div class="btn-row" style="justify-content: space-between;">
+        <button type="button" class="btn-secondary" id="toggleRenameBtn">Edit List Name</button>
+        <button type="button" class="btn-danger" id="clearListBtn">Clear This List</button>
+      </div>
+
+      <div class="rename-editor" id="renameEditor">
+        <input type="text" id="renameInput" placeholder="Enter new list name" style="flex: 1 1 180px;" />
+        <button type="button" class="btn-primary" id="saveRenameBtn">Save Name</button>
+        <button type="button" class="btn-ghost" id="cancelRenameBtn">Cancel</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="search-row">
+        <input type="search" id="searchInput" placeholder="Search customer name or phone number..." />
+        <label class="checkbox-label">
+          <input type="checkbox" id="searchAllListsChk" checked />
+          Search all 4 lists
+        </label>
+      </div>
+
+      <div class="summary-strip">
+        <div class="stat-box">
+          <div class="stat-label">Bills Found</div>
+          <div class="stat-val" id="statCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Time</div>
+          <div class="stat-val" id="statTime">0h 0m</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Amount</div>
+          <div class="stat-val money" id="statAmount">₹0</div>
+        </div>
+      </div>
+
+      <div id="billsContainer"></div>
+    </section>
+
+    <footer>
+      <strong>HarvestCalx</strong> • Created by <strong>Pandraju Charan</strong>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        listNames: "harvest_calc_list_names_v1",
+        lists: "harvest_calc_lists_v1"
+      };
+
+      const DEFAULT_LIST_NAMES = ["List 1", "List 2", "List 3", "List 4"];
+
+      let listNames = DEFAULT_LIST_NAMES.slice();
+      let lists = [[], [], [], []];
+      let activeListIdx = 0;
+      let toastTimer = null;
+
+      const listTabsEl = document.getElementById("listTabs");
+      const toggleRenameBtn = document.getElementById("toggleRenameBtn");
+      const renameEditorEl = document.getElementById("renameEditor");
+      const renameInputEl = document.getElementById("renameInput");
+      const saveRenameBtn = document.getElementById("saveRenameBtn");
+      const cancelRenameBtn = document.getElementById("cancelRenameBtn");
+      const clearListBtn = document.getElementById("clearListBtn");
+
+      const searchInputEl = document.getElementById("searchInput");
+      const searchAllListsChk = document.getElementById("searchAllListsChk");
+      const statCountEl = document.getElementById("statCount");
+      const statTimeEl = document.getElementById("statTime");
+      const statAmountEl = document.getElementById("statAmount");
+      const billsContainerEl = document.getElementById("billsContainer");
+      const toastEl = document.getElementById("toast");
+
+      function formatINR(amount) {
+        const val = Number.isFinite(amount) ? amount : 0;
+        return "₹" + Math.round(val).toLocaleString("en-IN");
+      }
+
+      function formatDuration(totalMinutes) {
+        const mins = Math.max(0, Math.round(totalMinutes));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return h + "h " + m + "m";
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2200);
+      }
+
+      function loadState() {
+        try {
+          const savedNames = localStorage.getItem(STORAGE_KEYS.listNames);
+          if (savedNames) {
+            const parsedNames = JSON.parse(savedNames);
+            if (Array.isArray(parsedNames) && parsedNames.length === 4) {
+              listNames = parsedNames;
+            }
+          }
+          const savedLists = localStorage.getItem(STORAGE_KEYS.lists);
+          if (savedLists) {
+            const parsedLists = JSON.parse(savedLists);
+            if (Array.isArray(parsedLists) && parsedLists.length === 4) {
+              lists = parsedLists.map(function (arr) { return Array.isArray(arr) ? arr : []; });
+            }
+          }
+        } catch (err) {}
+      }
+
+      function saveListNames() {
+        try { localStorage.setItem(STORAGE_KEYS.listNames, JSON.stringify(listNames)); } catch (err) {}
+      }
+
+      function saveLists() {
+        try { localStorage.setItem(STORAGE_KEYS.lists, JSON.stringify(lists)); } catch (err) {}
+      }
+
+      function renderTabs() {
+        listTabsEl.innerHTML = "";
+        for (let i = 0; i < 4; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-btn" + (i === activeListIdx ? " active" : "");
+
+          const title = document.createElement("span");
+          title.textContent = listNames[i];
+          const count = document.createElement("span");
+          count.className = "tab-count";
+          count.textContent = lists[i].length + " bills";
+
+          btn.appendChild(title);
+          btn.appendChild(count);
+          btn.addEventListener("click", function () {
+            activeListIdx = i;
+            renameEditorEl.classList.remove("open");
+            renderTabs();
+            renderBills();
+          });
+          listTabsEl.appendChild(btn);
+        }
+      }
+
+      function copyBillText(bill, listName) {
+        let text = "Harvest Bill Summary (" + listName + ")\n";
+        text += "Date: " + (bill.date || "-") + "\n";
+        text += "Customer: " + (bill.name || "Walk-in") + "\n";
+        if (bill.phone) text += "Phone: " + bill.phone + "\n";
+        text += "Start–End: " + (bill.start || "--:--") + " – " + (bill.end || "--:--") + "\n";
+        text += "Total Time: " + formatDuration(bill.minutes) + "\n";
+        text += "Amount: " + formatINR(bill.amount) + "\n";
+        text += "— HarvestCalx by Pandraju Charan";
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast("Bill copied!");
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Bill copied!");
+        } catch (err) {
+          showToast("Could not copy automatically");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function renderBills() {
+        const q = searchInputEl.value.trim().toLowerCase();
+        const searchAll = Boolean(q && searchAllListsChk.checked);
+
+        const matches = [];
+        for (let i = 0; i < 4; i++) {
+          if (!searchAll && i !== activeListIdx) continue;
+          const list = lists[i] || [];
+          list.forEach(function (bill, idx) {
+            const nameMatch = (bill.name || "").toLowerCase().includes(q);
+            const phoneMatch = (bill.phone || "").toLowerCase().includes(q);
+            if (!q || nameMatch || phoneMatch) {
+              matches.push({ bill: bill, listIdx: i, billIdx: idx });
+            }
+          });
+        }
+
+        const totalMins = matches.reduce(function (s, m) { return s + (Number(m.bill.minutes) || 0); }, 0);
+        const totalAmt = matches.reduce(function (s, m) { return s + (Number(m.bill.amount) || 0); }, 0);
+
+        statCountEl.textContent = String(matches.length);
+        statTimeEl.textContent = formatDuration(totalMins);
+        statAmountEl.textContent = formatINR(totalAmt);
+
+        if (matches.length === 0) {
+          billsContainerEl.innerHTML = '<div class="empty-state">' + (q ? "No bills matched your search." : "No bills saved in " + listNames[activeListIdx] + " yet.") + "</div>";
+          return;
+        }
+
+        billsContainerEl.innerHTML = "";
+        matches.forEach(function (m) {
+          const b = m.bill;
+          const card = document.createElement("div");
+          card.className = "bill-card";
+
+          const top = document.createElement("div");
+          top.className = "bill-top";
+
+          const left = document.createElement("div");
+          const nameEl = document.createElement("span");
+          nameEl.className = "bill-name";
+          nameEl.textContent = b.name || "Walk-in Customer";
+          left.appendChild(nameEl);
+
+          if (searchAll) {
+            const tag = document.createElement("span");
+            tag.className = "pill-tag";
+            tag.textContent = listNames[m.listIdx];
+            left.appendChild(tag);
+          }
+
+          const amtEl = document.createElement("div");
+          amtEl.className = "bill-amt";
+          amtEl.textContent = formatINR(b.amount);
+
+          top.appendChild(left);
+          top.appendChild(amtEl);
+
+          const meta = document.createElement("div");
+          meta.className = "bill-meta";
+          meta.innerHTML =
+            "<div><strong>Date:</strong> " + (b.date || "-") + "</div>" +
+            "<div><strong>Phone:</strong> " + (b.phone || "—") + "</div>" +
+            "<div><strong>Time:</strong> " + (b.start || "--:--") + " – " + (b.end || "--:--") + "</div>" +
+            "<div><strong>Total:</strong> " + formatDuration(b.minutes) + "</div>";
+
+          const actions = document.createElement("div");
+          actions.className = "btn-row";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn-secondary";
+          copyBtn.textContent = "Copy Bill";
+          copyBtn.addEventListener("click", function () {
+            copyBillText(b, listNames[m.listIdx]);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-danger";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", function () {
+            lists[m.listIdx].splice(m.billIdx, 1);
+            saveLists();
+            renderTabs();
+            renderBills();
+            showToast("Bill deleted");
+          });
+
+          actions.appendChild(copyBtn);
+          actions.appendChild(delBtn);
+
+          card.appendChild(top);
+          card.appendChild(meta);
+          card.appendChild(actions);
+          billsContainerEl.appendChild(card);
+        });
+      }
+
+      // Events
+      toggleRenameBtn.addEventListener("click", function () {
+        renameInputEl.value = listNames[activeListIdx];
+        renameEditorEl.classList.toggle("open");
+      });
+
+      cancelRenameBtn.addEventListener("click", function () {
+        renameEditorEl.classList.remove("open");
+      });
+
+      saveRenameBtn.addEventListener("click", function () {
+        const val = renameInputEl.value.trim();
+        if (!val) {
+          showToast("List name cannot be empty");
+          return;
+        }
+        listNames[activeListIdx] = val;
+        saveListNames();
+        renameEditorEl.classList.remove("open");
+        renderTabs();
+        renderBills();
+        showToast("List renamed to " + val);
+      });
+
+      clearListBtn.addEventListener("click", function () {
+        if (lists[activeListIdx].length === 0) return;
+        lists[activeListIdx] = [];
+        saveLists();
+        renderTabs();
+        renderBills();
+        showToast("Cleared " + listNames[activeListIdx]);
+      });
+
+      searchInputEl.addEventListener("input", renderBills);
+      searchAllListsChk.addEventListener("change", renderBills);
+
+      // Initialize
+      loadState();
+      renderTabs();
+      renderBills();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

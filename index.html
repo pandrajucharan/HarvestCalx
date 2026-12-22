@@ -99,8 +99,26 @@
       font-size: 0.95rem;
     }
 
-    .desc-actions {
-      margin-top: 4px;
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--olive);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(59, 71, 34, 0.18);
     }
 
     .desc-editor {
@@ -190,8 +208,11 @@
     }
 
     input[type="text"],
+    input[type="tel"],
+    input[type="date"],
     input[type="time"],
     input[type="number"],
+    select,
     textarea {
       width: 100%;
       padding: 11px 12px;
@@ -210,6 +231,7 @@
     }
 
     input:focus,
+    select:focus,
     textarea:focus {
       outline: none;
       border-color: var(--primary);
@@ -292,6 +314,12 @@
       border: 1px solid #f0d08a;
     }
 
+    .btn-olive {
+      background: var(--olive);
+      color: #fff;
+      flex: 1 1 auto;
+    }
+
     .btn-ghost {
       background: transparent;
       color: var(--muted);
@@ -307,11 +335,19 @@
       font-size: 0.8rem;
     }
 
+    .save-list-panel {
+      background: var(--surface-soft);
+      border: 1.5px dashed #d5c6a5;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
     .session-list {
       margin-top: 14px;
       border-top: 1px dashed var(--border);
       padding-top: 12px;
-      max-height: 240px;
+      max-height: 220px;
       overflow-y: auto;
     }
 
@@ -494,8 +530,9 @@
       </div>
       <h1>HarvestCalx</h1>
       <div class="creator-badge">Created by Pandraju Charan</div>
-      <p class="app-desc" id="appDescriptionText">This application is used for calculating harvest bills easily — track customer harvest times, calculate exact ₹ bills, and use quick rate flashcards offline.</p>
-      <div class="desc-actions">
+      <p class="app-desc" id="appDescriptionText">This application is used for calculating harvest bills easily — track customer harvest times, calculate exact ₹ bills, save them to 4 customer lists, and work offline.</p>
+      <div class="nav-bar">
+        <a href="lists.html" class="nav-link">Saved Customer Lists (4) &rarr;</a>
         <button type="button" class="btn-ghost" id="toggleDescEditorBtn">Edit Description</button>
       </div>
       <div class="desc-editor" id="descEditor">
@@ -513,7 +550,18 @@
       <section class="card" aria-label="Harvest Time Calculator">
         <div class="card-header">
           <h2 class="card-title"><span class="badge">Block 1</span> Harvest Time</h2>
-          <button type="button" class="btn-danger" id="clearSessionsBtn">Clear All</button>
+          <button type="button" class="btn-danger" id="clearSessionsBtn">Clear Log</button>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="billDate">Date</label>
+            <input type="date" id="billDate" />
+          </div>
+          <div class="field">
+            <label for="customerPhone">Phone Number (Optional)</label>
+            <input type="tel" id="customerPhone" placeholder="e.g., 9876543210" inputmode="tel" />
+          </div>
         </div>
 
         <div class="field">
@@ -539,7 +587,7 @@
         </div>
 
         <div class="btn-row">
-          <button type="button" class="btn-primary" id="addSessionBtn">+ Add to Customer Log</button>
+          <button type="button" class="btn-primary" id="addSessionBtn">+ Add to Session Log</button>
         </div>
 
         <div class="summary-box" style="background: var(--olive-light); border-color: #cbd3b8;">
@@ -618,6 +666,17 @@
           </div>
         </div>
 
+        <div class="save-list-panel">
+          <div class="field" style="margin-bottom: 8px;">
+            <label for="targetListSelect">Save This Bill to List (1–4)</label>
+            <select id="targetListSelect"></select>
+          </div>
+          <div class="btn-row" style="margin-top: 6px;">
+            <button type="button" class="btn-olive" id="saveBillToListBtn">Save Bill to Selected List</button>
+          </div>
+          <div class="sub-note" style="margin-top: 6px;">Uses Date, Customer Name, Phone, and Start/End times from Block 1 + Amount from Block 2.</div>
+        </div>
+
         <div class="btn-row">
           <button type="button" class="btn-primary" id="copyBillBtn">Copy Bill for WhatsApp / SMS</button>
         </div>
@@ -647,16 +706,21 @@
         sessions: "harvest_calc_sessions_v1",
         rate: "harvest_calc_rate_v1",
         presets: "harvest_calc_presets_v1",
-        description: "harvest_calc_desc_v1"
+        description: "harvest_calc_desc_v1",
+        listNames: "harvest_calc_list_names_v1",
+        lists: "harvest_calc_lists_v1"
       };
 
       const DEFAULT_RATE = 3000;
       const DEFAULT_PRESETS = [2500, 3000, 3500, 4000];
-      const DEFAULT_DESCRIPTION = "This application is used for calculating harvest bills easily — track customer harvest times, calculate exact ₹ bills, and use quick rate flashcards offline.";
+      const DEFAULT_DESCRIPTION = "This application is used for calculating harvest bills easily — track customer harvest times, calculate exact ₹ bills, save them to 4 customer lists, and work offline.";
+      const DEFAULT_LIST_NAMES = ["List 1", "List 2", "List 3", "List 4"];
       const FLASHCARD_MINUTES = [5, 10, 15, 20, 30, 45, 60];
 
       let sessions = [];
       let presets = DEFAULT_PRESETS.slice();
+      let listNames = DEFAULT_LIST_NAMES.slice();
+      let lists = [[], [], [], []];
       let toastTimer = null;
 
       // DOM elements
@@ -667,6 +731,8 @@
       const saveDescBtn = document.getElementById("saveDescBtn");
       const cancelDescBtn = document.getElementById("cancelDescBtn");
 
+      const billDateEl = document.getElementById("billDate");
+      const customerPhoneEl = document.getElementById("customerPhone");
       const customerNameEl = document.getElementById("customerName");
       const startTimeEl = document.getElementById("startTime");
       const endTimeEl = document.getElementById("endTime");
@@ -703,9 +769,20 @@
       const bdGrandTotalEl = document.getElementById("bdGrandTotal");
       const copyBillBtn = document.getElementById("copyBillBtn");
 
+      const targetListSelectEl = document.getElementById("targetListSelect");
+      const saveBillToListBtn = document.getElementById("saveBillToListBtn");
+
       const flashcardGridEl = document.getElementById("flashcardGrid");
       const flashcardRateNoteEl = document.getElementById("flashcardRateNote");
       const toastEl = document.getElementById("toast");
+
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
 
       function formatINR(amount, decimals) {
         const val = Number.isFinite(amount) ? amount : 0;
@@ -728,10 +805,11 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toastEl.classList.remove("show");
-        }, 2200);
+        }, 2400);
       }
 
       function loadState() {
+        billDateEl.value = getTodayISO();
         try {
           const savedDesc = localStorage.getItem(STORAGE_KEYS.description);
           if (savedDesc && savedDesc.trim() !== "") {
@@ -753,8 +831,22 @@
               presets = parsedPresets.map(Number).filter(function (n) { return n > 0; });
             }
           }
+          const savedListNames = localStorage.getItem(STORAGE_KEYS.listNames);
+          if (savedListNames) {
+            const parsedNames = JSON.parse(savedListNames);
+            if (Array.isArray(parsedNames) && parsedNames.length === 4) {
+              listNames = parsedNames;
+            }
+          }
+          const savedLists = localStorage.getItem(STORAGE_KEYS.lists);
+          if (savedLists) {
+            const parsedLists = JSON.parse(savedLists);
+            if (Array.isArray(parsedLists) && parsedLists.length === 4) {
+              lists = parsedLists.map(function (arr) { return Array.isArray(arr) ? arr : []; });
+            }
+          }
         } catch (err) {
-          // Ignore storage errors on restricted browsers
+          // Ignore storage errors
         }
       }
 
@@ -768,6 +860,20 @@
 
       function savePresets() {
         try { localStorage.setItem(STORAGE_KEYS.presets, JSON.stringify(presets)); } catch (err) {}
+      }
+
+      function saveLists() {
+        try { localStorage.setItem(STORAGE_KEYS.lists, JSON.stringify(lists)); } catch (err) {}
+      }
+
+      function renderListDropdown() {
+        targetListSelectEl.innerHTML = "";
+        for (let i = 0; i < 4; i++) {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = listNames[i] + " (" + lists[i].length + " bills)";
+          targetListSelectEl.appendChild(opt);
+        }
       }
 
       function getCurrentSessionMinutes() {
@@ -811,7 +917,7 @@
           const title = document.createElement("strong");
           title.textContent = s.name || ("Customer " + (idx + 1));
           const sub = document.createElement("span");
-          sub.textContent = s.start + " – " + s.end + " • " + formatDuration(s.minutes);
+          sub.textContent = s.start + " – " + s.end + " • " + formatDuration(s.minutes) + (s.phone ? (" • " + s.phone) : "");
           info.appendChild(title);
           info.appendChild(sub);
 
@@ -839,13 +945,14 @@
           return;
         }
         const name = customerNameEl.value.trim() || ("Customer " + (sessions.length + 1));
+        const phone = customerPhoneEl.value.trim();
         sessions.push({
           name: name,
+          phone: phone,
           start: startTimeEl.value,
           end: endTimeEl.value,
           minutes: mins
         });
-        customerNameEl.value = "";
         saveSessions();
         renderSessions();
         showToast("Added " + name + " (" + formatDuration(mins) + ")");
@@ -951,18 +1058,58 @@
         showToast("Synced total " + formatDuration(totalMins) + " to Billing");
       }
 
+      function saveBillToList() {
+        const listIdx = Number(targetListSelectEl.value) || 0;
+        const rate = Math.max(0, Number(hourlyRateEl.value) || 0);
+        const hours = Math.max(0, Math.floor(Number(billHoursEl.value) || 0));
+        const minutes = Math.max(0, Math.floor(Number(billMinutesEl.value) || 0));
+        const totalMins = hours * 60 + minutes;
+        if (totalMins <= 0) {
+          showToast("Please enter hours or minutes first");
+          return;
+        }
+
+        const amount = Math.round(hours * rate + (minutes * rate) / 60);
+        const name = customerNameEl.value.trim() || "Walk-in Customer";
+        const phone = customerPhoneEl.value.trim();
+        const date = billDateEl.value || getTodayISO();
+
+        const bill = {
+          id: "bill_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          date: date,
+          name: name,
+          phone: phone,
+          start: startTimeEl.value || "--:--",
+          end: endTimeEl.value || "--:--",
+          minutes: totalMins,
+          rate: rate,
+          amount: amount
+        };
+
+        if (!Array.isArray(lists[listIdx])) lists[listIdx] = [];
+        lists[listIdx].unshift(bill);
+        saveLists();
+        renderListDropdown();
+        showToast("Saved bill to " + listNames[listIdx] + "!");
+      }
+
       function copyBill() {
         const rate = Math.max(0, Number(hourlyRateEl.value) || 0);
         const hours = Math.max(0, Math.floor(Number(billHoursEl.value) || 0));
         const minutes = Math.max(0, Math.floor(Number(billMinutesEl.value) || 0));
         const total = hours * rate + (minutes * rate) / 60;
+        const name = customerNameEl.value.trim();
+        const phone = customerPhoneEl.value.trim();
+        const date = billDateEl.value || getTodayISO();
 
-        const text =
-          "Harvest Bill Summary\n" +
-          "Time: " + hours + "h " + minutes + "m\n" +
-          "Rate: " + formatINR(rate) + " / hour\n" +
-          "Total Amount: " + formatINR(total) + "\n" +
-          "— HarvestCalx by Pandraju Charan";
+        let text = "Harvest Bill Summary\n";
+        text += "Date: " + date + "\n";
+        if (name) text += "Customer: " + name + "\n";
+        if (phone) text += "Phone: " + phone + "\n";
+        text += "Time: " + hours + "h " + minutes + "m\n";
+        text += "Rate: " + formatINR(rate) + " / hour\n";
+        text += "Total Amount: " + formatINR(total) + "\n";
+        text += "— HarvestCalx by Pandraju Charan";
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
@@ -989,7 +1136,7 @@
         document.body.removeChild(ta);
       }
 
-      // Description editor events
+      // Events
       toggleDescEditorBtn.addEventListener("click", function () {
         descInputEl.value = appDescriptionTextEl.textContent;
         descEditorEl.classList.toggle("open");
@@ -1007,7 +1154,6 @@
         showToast("Description updated!");
       });
 
-      // Calculator events
       startTimeEl.addEventListener("input", updateCurrentSessionDisplay);
       endTimeEl.addEventListener("input", updateCurrentSessionDisplay);
       addSessionBtn.addEventListener("click", addSession);
@@ -1017,7 +1163,7 @@
         sessions = [];
         saveSessions();
         renderSessions();
-        showToast("All sessions cleared");
+        showToast("Session log cleared");
       });
 
       hourlyRateEl.addEventListener("input", calculateCost);
@@ -1032,6 +1178,7 @@
 
       useLastSessionBtn.addEventListener("click", useLastSessionTime);
       useTotalTimeBtn.addEventListener("click", useTotalHarvestTime);
+      saveBillToListBtn.addEventListener("click", saveBillToList);
       copyBillBtn.addEventListener("click", copyBill);
 
       togglePresetEditorBtn.addEventListener("click", function () {
@@ -1063,9 +1210,9 @@
       loadState();
       updateCurrentSessionDisplay();
       renderSessions();
+      renderListDropdown();
       calculateCost();
 
-      // Register Service Worker for PWA install
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
           navigator.serviceWorker.register("sw.js").catch(function () {});
