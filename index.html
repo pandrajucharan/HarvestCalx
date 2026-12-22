@@ -863,12 +863,9 @@
         const total = hours * rate + (minutes * rate) / 60;
 
         const text =
-          "Harvest Bill Summary
-" +
-          "Time: " + hours + "h " + minutes + "m
-" +
-          "Rate: " + formatINR(rate) + " / hour
-" +
+          "Harvest Bill Summary\n" +
+          "Time: " + hours + "h " + minutes + "m\n" +
+          "Rate: " + formatINR(rate) + " / hour\n" +
           "Total Amount: " + formatINR(total);
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
