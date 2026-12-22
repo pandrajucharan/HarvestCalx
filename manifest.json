@@ -1,0 +1,21 @@
+{
+  "name": "HarvestCalx \u2014 Harvest Time & Billing Calculator",
+  "short_name": "HarvestCalx",
+  "description": "This application is used for calculating harvest bills easily. Created by Pandraju Charan.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f1e6",
+  "theme_color": "#d98a00",
+  "icons": [
+    {
+      "src": "logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

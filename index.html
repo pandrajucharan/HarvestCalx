@@ -3,23 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Harvest Time & Billing Calculator</title>
+  <meta name="theme-color" content="#d98a00" />
+  <meta name="description" content="This application is used for calculating harvest bills easily." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
+  <title>HarvestCalx — Harvest Time &amp; Billing Calculator</title>
   <style>
     :root {
-      --bg: #f1f6f1;
-      --surface: #ffffff;
-      --surface-soft: #f6faf6;
-      --primary: #1b5e20;
-      --primary-dark: #124016;
-      --primary-light: #e8f5e9;
-      --accent: #d97706;
-      --accent-soft: #fef3c7;
-      --text: #162219;
-      --muted: #526356;
-      --border: #d5e2d6;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --shadow: 0 6px 20px rgba(22, 34, 25, 0.08);
+      --bg: #f6f1e6;
+      --bg-top: #ece3cf;
+      --surface: #fffdf8;
+      --surface-soft: #f9f4e8;
+      --primary: #c97a00;
+      --primary-dark: #9c5d00;
+      --primary-light: #fef2d6;
+      --olive: #3b4722;
+      --olive-light: #eaeee0;
+      --text: #2c281c;
+      --muted: #665f4d;
+      --border: #dfd4be;
+      --danger: #b42318;
+      --danger-soft: #fee4e2;
+      --shadow: 0 6px 20px rgba(59, 46, 20, 0.08);
       --radius: 16px;
     }
 
@@ -31,7 +37,7 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, #e8f3e9 0%, var(--bg) 220px);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 260px);
       color: var(--text);
       padding: 16px 12px 48px;
       line-height: 1.45;
@@ -47,17 +53,70 @@
       margin-bottom: 18px;
     }
 
+    .logo-wrap {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 10px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      box-shadow: 0 8px 20px rgba(59, 46, 20, 0.14);
+      background: var(--bg-top);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     header h1 {
       margin: 0 0 6px;
-      font-size: clamp(1.4rem, 4vw, 1.9rem);
-      color: var(--primary-dark);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      color: var(--olive);
       letter-spacing: -0.02em;
     }
 
-    header p {
-      margin: 0;
+    .creator-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #f0d08a;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .app-desc {
+      margin: 0 auto 8px;
+      max-width: 640px;
       color: var(--muted);
-      font-size: 0.94rem;
+      font-size: 0.95rem;
+    }
+
+    .desc-actions {
+      margin-top: 4px;
+    }
+
+    .desc-editor {
+      display: none;
+      max-width: 560px;
+      margin: 10px auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      text-align: left;
+    }
+
+    .desc-editor.open {
+      display: block;
     }
 
     .grid-2 {
@@ -93,7 +152,7 @@
     .card-title {
       margin: 0;
       font-size: 1.12rem;
-      color: var(--primary-dark);
+      color: var(--olive);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -102,7 +161,8 @@
     .badge {
       display: inline-block;
       background: var(--primary-light);
-      color: var(--primary);
+      color: var(--primary-dark);
+      border: 1px solid #f0d08a;
       font-size: 0.72rem;
       font-weight: 700;
       padding: 3px 8px;
@@ -131,7 +191,8 @@
 
     input[type="text"],
     input[type="time"],
-    input[type="number"] {
+    input[type="number"],
+    textarea {
       width: 100%;
       padding: 11px 12px;
       border: 1.5px solid var(--border);
@@ -139,13 +200,20 @@
       font-size: 1rem;
       color: var(--text);
       background: #fff;
+      font-family: inherit;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    input:focus {
+    textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    input:focus,
+    textarea:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.14);
+      box-shadow: 0 0 0 3px rgba(201, 122, 0, 0.16);
     }
 
     .summary-box {
@@ -165,12 +233,12 @@
     .summary-value {
       font-size: 1.45rem;
       font-weight: 800;
-      color: var(--primary-dark);
+      color: var(--olive);
     }
 
     .summary-value.money {
       font-size: 1.9rem;
-      color: var(--primary);
+      color: var(--primary-dark);
     }
 
     .sub-note {
@@ -212,16 +280,16 @@
     }
 
     .btn-secondary {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      border: 1px solid #c3e2c6;
+      background: var(--olive-light);
+      color: var(--olive);
+      border: 1px solid #cbd3b8;
       flex: 1 1 auto;
     }
 
     .btn-accent {
-      background: var(--accent-soft);
-      color: #92400e;
-      border: 1px solid #fcd34d;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #f0d08a;
     }
 
     .btn-ghost {
@@ -285,8 +353,8 @@
     }
 
     .preset-pill {
-      background: #f0f5f0;
-      color: var(--primary-dark);
+      background: #f5efe1;
+      color: var(--olive);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 6px 11px;
@@ -314,7 +382,7 @@
     }
 
     .breakdown {
-      background: #fbfdfb;
+      background: #fcf9f2;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -326,13 +394,13 @@
       display: flex;
       justify-content: space-between;
       padding: 4px 0;
-      border-bottom: 1px dashed #e2ece3;
+      border-bottom: 1px dashed #e5dcc9;
     }
 
     .breakdown-row:last-child {
       border-bottom: none;
       font-weight: 700;
-      color: var(--primary-dark);
+      color: var(--olive);
       padding-top: 6px;
     }
 
@@ -356,19 +424,19 @@
     .flashcard:active {
       transform: translateY(-2px);
       border-color: var(--primary);
-      box-shadow: 0 8px 18px rgba(27, 94, 32, 0.12);
+      box-shadow: 0 8px 18px rgba(201, 122, 0, 0.14);
     }
 
     .flashcard.featured {
-      background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
-      border-color: #d97706;
+      background: linear-gradient(135deg, #c97a00 0%, #e09a1e 100%);
+      border-color: var(--olive);
       color: #fff;
     }
 
     .flashcard .fc-time {
       font-size: 0.86rem;
       font-weight: 700;
-      opacity: 0.88;
+      opacity: 0.9;
       margin-bottom: 4px;
     }
 
@@ -380,7 +448,7 @@
     .flashcard .fc-hint {
       font-size: 0.7rem;
       margin-top: 4px;
-      opacity: 0.75;
+      opacity: 0.78;
     }
 
     .toast {
@@ -388,7 +456,7 @@
       left: 50%;
       bottom: 20px;
       transform: translateX(-50%) translateY(20px);
-      background: #162219;
+      background: var(--olive);
       color: #fff;
       padding: 10px 16px;
       border-radius: 999px;
@@ -408,17 +476,36 @@
 
     footer {
       text-align: center;
-      margin-top: 20px;
-      font-size: 0.78rem;
+      margin-top: 22px;
+      font-size: 0.8rem;
       color: var(--muted);
+    }
+
+    footer strong {
+      color: var(--olive);
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Harvest Time &amp; Billing Calculator</h1>
-      <p>Track customer harvest time, calculate exact ₹ bills, and check quick rate flashcards — works 100% offline.</p>
+      <div class="logo-wrap">
+        <img src="logo.jpg" alt="HarvestCalx Logo" />
+      </div>
+      <h1>HarvestCalx</h1>
+      <div class="creator-badge">Created by Pandraju Charan</div>
+      <p class="app-desc" id="appDescriptionText">This application is used for calculating harvest bills easily — track customer harvest times, calculate exact ₹ bills, and use quick rate flashcards offline.</p>
+      <div class="desc-actions">
+        <button type="button" class="btn-ghost" id="toggleDescEditorBtn">Edit Description</button>
+      </div>
+      <div class="desc-editor" id="descEditor">
+        <label for="descInput">Custom App Description (saved on this device)</label>
+        <textarea id="descInput" placeholder="Enter a short description for this calculator..."></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="saveDescBtn">Save Description</button>
+          <button type="button" class="btn-ghost" id="cancelDescBtn">Cancel</button>
+        </div>
+      </div>
     </header>
 
     <div class="grid-2">
@@ -455,7 +542,7 @@
           <button type="button" class="btn-primary" id="addSessionBtn">+ Add to Customer Log</button>
         </div>
 
-        <div class="summary-box" style="background: var(--primary-light); border-color: #c3e2c6;">
+        <div class="summary-box" style="background: var(--olive-light); border-color: #cbd3b8;">
           <div class="summary-label">Combined Total Harvest Time (<span id="sessionCount">0</span> entries)</div>
           <div class="summary-value" id="totalDurationDisplay">0h 0m</div>
           <div class="sub-note" id="totalMinutesDisplay">0 minutes total</div>
@@ -547,6 +634,7 @@
     </section>
 
     <footer>
+      <strong>HarvestCalx</strong> • Created by <strong>Pandraju Charan</strong><br />
       Data is saved locally on this device using browser storage.
     </footer>
   </div>
@@ -558,11 +646,13 @@
       const STORAGE_KEYS = {
         sessions: "harvest_calc_sessions_v1",
         rate: "harvest_calc_rate_v1",
-        presets: "harvest_calc_presets_v1"
+        presets: "harvest_calc_presets_v1",
+        description: "harvest_calc_desc_v1"
       };
 
       const DEFAULT_RATE = 3000;
       const DEFAULT_PRESETS = [2500, 3000, 3500, 4000];
+      const DEFAULT_DESCRIPTION = "This application is used for calculating harvest bills easily — track customer harvest times, calculate exact ₹ bills, and use quick rate flashcards offline.";
       const FLASHCARD_MINUTES = [5, 10, 15, 20, 30, 45, 60];
 
       let sessions = [];
@@ -570,6 +660,13 @@
       let toastTimer = null;
 
       // DOM elements
+      const appDescriptionTextEl = document.getElementById("appDescriptionText");
+      const toggleDescEditorBtn = document.getElementById("toggleDescEditorBtn");
+      const descEditorEl = document.getElementById("descEditor");
+      const descInputEl = document.getElementById("descInput");
+      const saveDescBtn = document.getElementById("saveDescBtn");
+      const cancelDescBtn = document.getElementById("cancelDescBtn");
+
       const customerNameEl = document.getElementById("customerName");
       const startTimeEl = document.getElementById("startTime");
       const endTimeEl = document.getElementById("endTime");
@@ -636,6 +733,10 @@
 
       function loadState() {
         try {
+          const savedDesc = localStorage.getItem(STORAGE_KEYS.description);
+          if (savedDesc && savedDesc.trim() !== "") {
+            appDescriptionTextEl.textContent = savedDesc;
+          }
           const savedSessions = localStorage.getItem(STORAGE_KEYS.sessions);
           if (savedSessions) {
             const parsed = JSON.parse(savedSessions);
@@ -658,21 +759,15 @@
       }
 
       function saveSessions() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify(sessions));
-        } catch (err) {}
+        try { localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify(sessions)); } catch (err) {}
       }
 
       function saveRate(rate) {
-        try {
-          localStorage.setItem(STORAGE_KEYS.rate, String(rate));
-        } catch (err) {}
+        try { localStorage.setItem(STORAGE_KEYS.rate, String(rate)); } catch (err) {}
       }
 
       function savePresets() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.presets, JSON.stringify(presets));
-        } catch (err) {}
+        try { localStorage.setItem(STORAGE_KEYS.presets, JSON.stringify(presets)); } catch (err) {}
       }
 
       function getCurrentSessionMinutes() {
@@ -681,7 +776,7 @@
         const sp = startVal.split(":").map(Number);
         const ep = endVal.split(":").map(Number);
         let diff = (ep[0] * 60 + ep[1]) - (sp[0] * 60 + sp[1]);
-        if (diff < 0) diff += 1440; // overnight support
+        if (diff < 0) diff += 1440;
         return diff;
       }
 
@@ -866,7 +961,8 @@
           "Harvest Bill Summary\n" +
           "Time: " + hours + "h " + minutes + "m\n" +
           "Rate: " + formatINR(rate) + " / hour\n" +
-          "Total Amount: " + formatINR(total);
+          "Total Amount: " + formatINR(total) + "\n" +
+          "— HarvestCalx by Pandraju Charan";
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
@@ -893,7 +989,25 @@
         document.body.removeChild(ta);
       }
 
-      // Event bindings
+      // Description editor events
+      toggleDescEditorBtn.addEventListener("click", function () {
+        descInputEl.value = appDescriptionTextEl.textContent;
+        descEditorEl.classList.toggle("open");
+      });
+
+      cancelDescBtn.addEventListener("click", function () {
+        descEditorEl.classList.remove("open");
+      });
+
+      saveDescBtn.addEventListener("click", function () {
+        const val = descInputEl.value.trim() || DEFAULT_DESCRIPTION;
+        appDescriptionTextEl.textContent = val;
+        try { localStorage.setItem(STORAGE_KEYS.description, val); } catch (err) {}
+        descEditorEl.classList.remove("open");
+        showToast("Description updated!");
+      });
+
+      // Calculator events
       startTimeEl.addEventListener("input", updateCurrentSessionDisplay);
       endTimeEl.addEventListener("input", updateCurrentSessionDisplay);
       addSessionBtn.addEventListener("click", addSession);
@@ -950,6 +1064,13 @@
       updateCurrentSessionDisplay();
       renderSessions();
       calculateCost();
+
+      // Register Service Worker for PWA install
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () {});
+        });
+      }
     })();
   </script>
 </body>
