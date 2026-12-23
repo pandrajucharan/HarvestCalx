@@ -3,704 +3,292 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#d98a00" />
+  <meta name="theme-color" content="#d99018" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
-  <title>Customer Lists — HarvestCalx</title>
+  <title>4 Customer Lists — HarvestCalx</title>
   <style>
     :root {
-      --bg: #f6f1e6;
-      --bg-top: #ece3cf;
-      --surface: #fffdf8;
-      --surface-soft: #f9f4e8;
-      --primary: #c97a00;
-      --primary-dark: #9c5d00;
-      --primary-light: #fef2d6;
-      --olive: #3b4722;
-      --olive-light: #eaeee0;
-      --text: #2c281c;
-      --muted: #665f4d;
-      --border: #dfd4be;
-      --danger: #b42318;
-      --danger-soft: #fee4e2;
-      --shadow: 0 6px 20px rgba(59, 46, 20, 0.08);
-      --radius: 16px;
+      --bg-a: #f6efe2; --bg-b: #e7dcc7;
+      --glass: rgba(255, 253, 248, 0.74);
+      --glass-strong: rgba(255, 252, 245, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.8);
+      --hairline: rgba(65, 53, 28, 0.12);
+      --ink: #252117; --muted: #655e4c;
+      --accent: #c97a00; --accent-deep: #985900; --accent-soft: rgba(201, 122, 0, 0.14);
+      --olive: #3b4a24; --danger: #b42318; --danger-soft: rgba(180, 35, 24, 0.12);
+      --radius-xl: 28px; --radius-lg: 20px; --radius-md: 14px;
+      --shadow: 0 14px 36px rgba(49, 38, 16, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 240px);
-      color: var(--text);
-      padding: 16px 12px 48px;
-      line-height: 1.45;
+      margin: 0; min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(155deg, var(--bg-a) 0%, var(--bg-b) 100%);
+      padding: 20px 14px 64px;
+    }
+    .shell { max-width: 1000px; margin: 0 auto; }
+    .glass {
+      background: var(--glass); backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid var(--glass-border); box-shadow: var(--shadow);
+      border-radius: var(--radius-xl); padding: 22px; margin-bottom: 18px;
+    }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 48px; height: 48px; border-radius: 14px; object-fit: cover; }
+    .brand h1 { margin: 0; font-size: 1.35rem; color: var(--olive); font-weight: 800; }
+    .brand span { font-size: 0.8rem; color: var(--muted); }
+
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 620px) { .tabs { grid-template-columns: repeat(4, 1fr); } }
+    .tab {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.58);
+      color: var(--olive); border-radius: var(--radius-md); padding: 12px 10px;
+      font-weight: 700; cursor: pointer; text-align: center; font-family: inherit;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tab small { display: block; font-size: 0.74rem; opacity: 0.88; margin-top: 2px; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button, .link-btn {
+      border: none; border-radius: 12px; padding: 10px 14px; font-size: 0.86rem;
+      font-weight: 700; cursor: pointer; text-decoration: none; font-family: inherit;
+    }
+    .btn-olive { background: var(--olive); color: #fff; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-soft { background: rgba(255,255,255,0.72); color: var(--olive); border: 1px solid var(--hairline); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .drawer { display: none; margin-top: 12px; padding: 12px; border-radius: var(--radius-md); background: rgba(255,255,255,0.55); border: 1px solid var(--hairline); gap: 8px; flex-wrap: wrap; }
+    .drawer.open { display: flex; }
+
+    input[type="search"], input[type="text"] {
+      width: 100%; padding: 12px 14px; border-radius: var(--radius-md);
+      border: 1px solid var(--hairline); background: var(--glass-strong); font-size: 0.96rem; font-family: inherit;
     }
 
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-    }
+    .search-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 620px) { .search-bar { flex-direction: row; align-items: center; } }
 
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat { background: rgba(255,255,255,0.56); border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; text-align: center; }
+    .stat small { display: block; font-size: 0.74rem; color: var(--muted); }
+    .stat strong { font-size: 1.15rem; color: var(--olive); }
+    .stat strong.gold { color: var(--accent-deep); }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .bill { background: rgba(255,255,255,0.62); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; }
+    .bill-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .bill-name { font-size: 1.04rem; font-weight: 800; color: var(--olive); }
+    .bill-amt { font-size: 1.2rem; font-weight: 800; color: var(--accent-deep); }
+    .bill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 12px; font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+    .tag { display: inline-block; background: var(--accent-soft); color: var(--accent-deep); border-radius: 999px; padding: 2px 8px; font-size: 0.72rem; font-weight: 700; margin-left: 6px; }
+    .empty { text-align: center; color: var(--muted); padding: 28px 8px; }
 
-    .brand img {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1.5px solid var(--border);
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      color: var(--olive);
-    }
-
-    .brand span {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .back-link {
-      text-decoration: none;
-      background: var(--olive);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    @media (min-width: 600px) {
-      .tabs {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .tab-btn {
-      border: 1.5px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--olive);
-      border-radius: 12px;
-      padding: 10px 8px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      font-family: inherit;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .tab-count {
-      display: block;
-      font-size: 0.74rem;
-      font-weight: 500;
-      opacity: 0.88;
-      margin-top: 2px;
-    }
-
-    .search-row {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    @media (min-width: 600px) {
-      .search-row {
-        flex-direction: row;
-        align-items: center;
-      }
-    }
-
-    input[type="text"],
-    input[type="search"] {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.98rem;
-      color: var(--text);
-      background: #fff;
-      font-family: inherit;
-    }
-
-    input:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(201, 122, 0, 0.16);
-    }
-
-    .checkbox-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
-      color: var(--muted);
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-secondary {
-      background: var(--olive-light);
-      color: var(--olive);
-      border: 1px solid #cbd3b8;
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-
-    .stat-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .stat-label {
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    .stat-val {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--olive);
-      margin-top: 2px;
-    }
-
-    .stat-val.money {
-      color: var(--primary-dark);
-    }
-
-    .rename-editor {
-      display: none;
-      margin-top: 10px;
-      padding: 10px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    .rename-editor.open {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .bill-card {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .bill-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .bill-name {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--olive);
-    }
-
-    .bill-amt {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
-
-    .bill-meta {
-      font-size: 0.84rem;
-      color: var(--muted);
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 4px 10px;
-      margin-bottom: 8px;
-    }
-
-    .pill-tag {
-      display: inline-block;
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      border: 1px solid #f0d08a;
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      margin-left: 6px;
-      vertical-align: middle;
-    }
-
-    .empty-state {
-      text-align: center;
-      color: var(--muted);
-      padding: 24px 8px;
-      font-size: 0.9rem;
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 20px;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--olive);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 999;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    footer {
-      text-align: center;
-      margin-top: 20px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: rgba(37,33,23,0.92); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 999; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <div class="shell">
+    <header class="glass">
       <div class="brand">
         <img src="logo.jpg" alt="HarvestCalx" />
         <div>
           <h1>Saved Customer Lists</h1>
-          <span>HarvestCalx • Offline Storage</span>
+          <span>OriginOS Glass • Private Device Backup</span>
         </div>
       </div>
-      <a href="index.html" class="back-link">&larr; Back to Calculator</a>
+      <a href="index.html" class="link-btn btn-olive">&larr; Calculator</a>
     </header>
 
-    <section class="card">
-      <div class="tabs" id="listTabs"></div>
-
+    <section class="glass">
+      <div class="tabs" id="tabs"></div>
       <div class="btn-row" style="justify-content: space-between;">
-        <button type="button" class="btn-secondary" id="toggleRenameBtn">Edit List Name</button>
-        <button type="button" class="btn-danger" id="clearListBtn">Clear This List</button>
+        <div class="btn-row">
+          <button type="button" class="btn-soft" id="toggleRenameBtn">Edit List Name</button>
+          <button type="button" class="btn-soft" id="exportJsonBtn">Export Private Backup (.json)</button>
+          <label class="link-btn btn-soft" style="cursor:pointer;">
+            Import Backup
+            <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" />
+          </label>
+        </div>
+        <button type="button" class="btn-danger" id="clearListBtn">Clear List</button>
       </div>
-
-      <div class="rename-editor" id="renameEditor">
-        <input type="text" id="renameInput" placeholder="Enter new list name" style="flex: 1 1 180px;" />
-        <button type="button" class="btn-primary" id="saveRenameBtn">Save Name</button>
-        <button type="button" class="btn-ghost" id="cancelRenameBtn">Cancel</button>
+      <div class="drawer" id="renameDrawer">
+        <input type="text" id="renameInput" placeholder="New list name" style="flex:1 1 200px;" />
+        <button type="button" class="btn-primary" id="saveRenameBtn">Save</button>
+        <button type="button" class="btn-soft" id="cancelRenameBtn">Cancel</button>
       </div>
     </section>
 
-    <section class="card">
-      <div class="search-row">
+    <section class="glass">
+      <div class="search-bar">
         <input type="search" id="searchInput" placeholder="Search customer name or phone number..." />
-        <label class="checkbox-label">
-          <input type="checkbox" id="searchAllListsChk" checked />
-          Search all 4 lists
+        <label style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:0.86rem;color:var(--muted);">
+          <input type="checkbox" id="allListsChk" checked /> All 4 lists
         </label>
       </div>
 
-      <div class="summary-strip">
-        <div class="stat-box">
-          <div class="stat-label">Bills Found</div>
-          <div class="stat-val" id="statCount">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Total Time</div>
-          <div class="stat-val" id="statTime">0h 0m</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Total Amount</div>
-          <div class="stat-val money" id="statAmount">₹0</div>
-        </div>
+      <div class="stats">
+        <div class="stat"><small>Bills</small><strong id="sCount">0</strong></div>
+        <div class="stat"><small>Total Time</small><strong id="sTime">0h 0m</strong></div>
+        <div class="stat"><small>Total Amount</small><strong class="gold" id="sAmt">₹0</strong></div>
       </div>
 
-      <div id="billsContainer"></div>
+      <div id="billsWrap"></div>
     </section>
-
-    <footer>
-      <strong>HarvestCalx</strong> • Created by <strong>Pandraju Charan</strong>
-    </footer>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
     (function () {
-      const STORAGE_KEYS = {
-        listNames: "harvest_calc_list_names_v1",
-        lists: "harvest_calc_lists_v1"
-      };
-
-      const DEFAULT_LIST_NAMES = ["List 1", "List 2", "List 3", "List 4"];
-
-      let listNames = DEFAULT_LIST_NAMES.slice();
+      const KEYS = { listNames: "harvest_calc_list_names_v1", lists: "harvest_calc_lists_v1" };
+      let listNames = ["List 1", "List 2", "List 3", "List 4"];
       let lists = [[], [], [], []];
-      let activeListIdx = 0;
-      let toastTimer = null;
+      let active = 0;
+      let timer = null;
 
-      const listTabsEl = document.getElementById("listTabs");
-      const toggleRenameBtn = document.getElementById("toggleRenameBtn");
-      const renameEditorEl = document.getElementById("renameEditor");
-      const renameInputEl = document.getElementById("renameInput");
-      const saveRenameBtn = document.getElementById("saveRenameBtn");
-      const cancelRenameBtn = document.getElementById("cancelRenameBtn");
-      const clearListBtn = document.getElementById("clearListBtn");
+      const el = (id) => document.getElementById(id);
+      const fmtINR = (n) => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
+      const fmtDur = (m) => { const v = Math.max(0, Math.round(m)); return Math.floor(v / 60) + "h " + (v % 60) + "m"; };
+      const toast = (msg) => { const t = el("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(timer); timer = setTimeout(() => t.classList.remove("show"), 2200); };
 
-      const searchInputEl = document.getElementById("searchInput");
-      const searchAllListsChk = document.getElementById("searchAllListsChk");
-      const statCountEl = document.getElementById("statCount");
-      const statTimeEl = document.getElementById("statTime");
-      const statAmountEl = document.getElementById("statAmount");
-      const billsContainerEl = document.getElementById("billsContainer");
-      const toastEl = document.getElementById("toast");
-
-      function formatINR(amount) {
-        const val = Number.isFinite(amount) ? amount : 0;
-        return "₹" + Math.round(val).toLocaleString("en-IN");
-      }
-
-      function formatDuration(totalMinutes) {
-        const mins = Math.max(0, Math.round(totalMinutes));
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
-        return h + "h " + m + "m";
-      }
-
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add("show");
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          toastEl.classList.remove("show");
-        }, 2200);
-      }
-
-      function loadState() {
+      function load() {
         try {
-          const savedNames = localStorage.getItem(STORAGE_KEYS.listNames);
-          if (savedNames) {
-            const parsedNames = JSON.parse(savedNames);
-            if (Array.isArray(parsedNames) && parsedNames.length === 4) {
-              listNames = parsedNames;
-            }
-          }
-          const savedLists = localStorage.getItem(STORAGE_KEYS.lists);
-          if (savedLists) {
-            const parsedLists = JSON.parse(savedLists);
-            if (Array.isArray(parsedLists) && parsedLists.length === 4) {
-              lists = parsedLists.map(function (arr) { return Array.isArray(arr) ? arr : []; });
-            }
-          }
-        } catch (err) {}
+          const ln = JSON.parse(localStorage.getItem(KEYS.listNames) || "null");
+          if (Array.isArray(ln) && ln.length === 4) listNames = ln;
+          const l = JSON.parse(localStorage.getItem(KEYS.lists) || "null");
+          if (Array.isArray(l) && l.length === 4) lists = l.map((a) => (Array.isArray(a) ? a : []));
+        } catch (_) {}
       }
-
-      function saveListNames() {
-        try { localStorage.setItem(STORAGE_KEYS.listNames, JSON.stringify(listNames)); } catch (err) {}
-      }
-
-      function saveLists() {
-        try { localStorage.setItem(STORAGE_KEYS.lists, JSON.stringify(lists)); } catch (err) {}
-      }
+      const saveNames = () => { try { localStorage.setItem(KEYS.listNames, JSON.stringify(listNames)); } catch (_) {} };
+      const saveLists = () => { try { localStorage.setItem(KEYS.lists, JSON.stringify(lists)); } catch (_) {} };
 
       function renderTabs() {
-        listTabsEl.innerHTML = "";
+        const w = el("tabs");
+        w.innerHTML = "";
         for (let i = 0; i < 4; i++) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "tab-btn" + (i === activeListIdx ? " active" : "");
-
-          const title = document.createElement("span");
-          title.textContent = listNames[i];
-          const count = document.createElement("span");
-          count.className = "tab-count";
-          count.textContent = lists[i].length + " bills";
-
-          btn.appendChild(title);
-          btn.appendChild(count);
-          btn.addEventListener("click", function () {
-            activeListIdx = i;
-            renameEditorEl.classList.remove("open");
-            renderTabs();
-            renderBills();
-          });
-          listTabsEl.appendChild(btn);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "tab" + (i === active ? " active" : "");
+          b.innerHTML = listNames[i] + "<small>" + lists[i].length + " bills</small>";
+          b.onclick = () => { active = i; el("renameDrawer").classList.remove("open"); renderTabs(); renderBills(); };
+          w.appendChild(b);
         }
-      }
-
-      function copyBillText(bill, listName) {
-        let text = "Harvest Bill Summary (" + listName + ")\n";
-        text += "Date: " + (bill.date || "-") + "\n";
-        text += "Customer: " + (bill.name || "Walk-in") + "\n";
-        if (bill.phone) text += "Phone: " + bill.phone + "\n";
-        text += "Start–End: " + (bill.start || "--:--") + " – " + (bill.end || "--:--") + "\n";
-        text += "Total Time: " + formatDuration(bill.minutes) + "\n";
-        text += "Amount: " + formatINR(bill.amount) + "\n";
-        text += "— HarvestCalx by Pandraju Charan";
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            showToast("Bill copied!");
-          }).catch(function () {
-            fallbackCopy(text);
-          });
-        } else {
-          fallbackCopy(text);
-        }
-      }
-
-      function fallbackCopy(text) {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand("copy");
-          showToast("Bill copied!");
-        } catch (err) {
-          showToast("Could not copy automatically");
-        }
-        document.body.removeChild(ta);
       }
 
       function renderBills() {
-        const q = searchInputEl.value.trim().toLowerCase();
-        const searchAll = Boolean(q && searchAllListsChk.checked);
-
+        const q = el("searchInput").value.trim().toLowerCase();
+        const all = Boolean(q && el("allListsChk").checked);
         const matches = [];
         for (let i = 0; i < 4; i++) {
-          if (!searchAll && i !== activeListIdx) continue;
-          const list = lists[i] || [];
-          list.forEach(function (bill, idx) {
-            const nameMatch = (bill.name || "").toLowerCase().includes(q);
-            const phoneMatch = (bill.phone || "").toLowerCase().includes(q);
-            if (!q || nameMatch || phoneMatch) {
-              matches.push({ bill: bill, listIdx: i, billIdx: idx });
+          if (!all && i !== active) continue;
+          (lists[i] || []).forEach((bill, idx) => {
+            if (!q || (bill.name || "").toLowerCase().includes(q) || (bill.phone || "").toLowerCase().includes(q)) {
+              matches.push({ bill, li: i, bi: idx });
             }
           });
         }
 
-        const totalMins = matches.reduce(function (s, m) { return s + (Number(m.bill.minutes) || 0); }, 0);
-        const totalAmt = matches.reduce(function (s, m) { return s + (Number(m.bill.amount) || 0); }, 0);
+        el("sCount").textContent = String(matches.length);
+        el("sTime").textContent = fmtDur(matches.reduce((s, x) => s + (Number(x.bill.minutes) || 0), 0));
+        el("sAmt").textContent = fmtINR(matches.reduce((s, x) => s + (Number(x.bill.amount) || 0), 0));
 
-        statCountEl.textContent = String(matches.length);
-        statTimeEl.textContent = formatDuration(totalMins);
-        statAmountEl.textContent = formatINR(totalAmt);
-
-        if (matches.length === 0) {
-          billsContainerEl.innerHTML = '<div class="empty-state">' + (q ? "No bills matched your search." : "No bills saved in " + listNames[activeListIdx] + " yet.") + "</div>";
+        const wrap = el("billsWrap");
+        if (!matches.length) {
+          wrap.innerHTML = '<div class="empty">' + (q ? "No matching bills found." : "No bills saved in " + listNames[active] + ".") + "</div>";
           return;
         }
-
-        billsContainerEl.innerHTML = "";
-        matches.forEach(function (m) {
-          const b = m.bill;
+        wrap.innerHTML = "";
+        matches.forEach(({ bill: b, li, bi }) => {
           const card = document.createElement("div");
-          card.className = "bill-card";
+          card.className = "bill";
+          const timeText = b.directOnly ? "Direct total (no start/end)" : ((b.start || "--:--") + " – " + (b.end || "--:--"));
+          card.innerHTML =
+            '<div class="bill-top"><div><span class="bill-name">' + (b.name || "Walk-in") + '</span>' +
+            (all ? '<span class="tag">' + listNames[li] + '</span>' : '') +
+            '</div><div class="bill-amt">' + fmtINR(b.amount) + '</div></div>' +
+            '<div class="bill-grid">' +
+            '<div><strong>Date:</strong> ' + (b.date || "-") + '</div>' +
+            '<div><strong>Phone:</strong> ' + (b.phone || "—") + '</div>' +
+            '<div><strong>Time:</strong> ' + timeText + '</div>' +
+            '<div><strong>Total:</strong> ' + fmtDur(b.minutes) + '</div>' +
+            '</div>';
 
-          const top = document.createElement("div");
-          top.className = "bill-top";
-
-          const left = document.createElement("div");
-          const nameEl = document.createElement("span");
-          nameEl.className = "bill-name";
-          nameEl.textContent = b.name || "Walk-in Customer";
-          left.appendChild(nameEl);
-
-          if (searchAll) {
-            const tag = document.createElement("span");
-            tag.className = "pill-tag";
-            tag.textContent = listNames[m.listIdx];
-            left.appendChild(tag);
-          }
-
-          const amtEl = document.createElement("div");
-          amtEl.className = "bill-amt";
-          amtEl.textContent = formatINR(b.amount);
-
-          top.appendChild(left);
-          top.appendChild(amtEl);
-
-          const meta = document.createElement("div");
-          meta.className = "bill-meta";
-          meta.innerHTML =
-            "<div><strong>Date:</strong> " + (b.date || "-") + "</div>" +
-            "<div><strong>Phone:</strong> " + (b.phone || "—") + "</div>" +
-            "<div><strong>Time:</strong> " + (b.start || "--:--") + " – " + (b.end || "--:--") + "</div>" +
-            "<div><strong>Total:</strong> " + formatDuration(b.minutes) + "</div>";
-
-          const actions = document.createElement("div");
-          actions.className = "btn-row";
-
+          const row = document.createElement("div");
+          row.className = "btn-row";
           const copyBtn = document.createElement("button");
           copyBtn.type = "button";
-          copyBtn.className = "btn-secondary";
+          copyBtn.className = "btn-soft";
           copyBtn.textContent = "Copy Bill";
-          copyBtn.addEventListener("click", function () {
-            copyBillText(b, listNames[m.listIdx]);
-          });
+          copyBtn.onclick = () => {
+            const txt = "Harvest Bill (" + listNames[li] + ")\nDate: " + (b.date || "-") + "\nCustomer: " + (b.name || "Walk-in") +
+              (b.phone ? "\nPhone: " + b.phone : "") + "\nTime: " + timeText + " (" + fmtDur(b.minutes) + ")\nAmount: " + fmtINR(b.amount);
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast("Copied!")).catch(() => {});
+          };
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "btn-danger";
           delBtn.textContent = "Delete";
-          delBtn.addEventListener("click", function () {
-            lists[m.listIdx].splice(m.billIdx, 1);
-            saveLists();
-            renderTabs();
-            renderBills();
-            showToast("Bill deleted");
-          });
+          delBtn.onclick = () => { lists[li].splice(bi, 1); saveLists(); renderTabs(); renderBills(); toast("Deleted"); };
 
-          actions.appendChild(copyBtn);
-          actions.appendChild(delBtn);
-
-          card.appendChild(top);
-          card.appendChild(meta);
-          card.appendChild(actions);
-          billsContainerEl.appendChild(card);
+          row.append(copyBtn, delBtn);
+          card.appendChild(row);
+          wrap.appendChild(card);
         });
       }
 
-      // Events
-      toggleRenameBtn.addEventListener("click", function () {
-        renameInputEl.value = listNames[activeListIdx];
-        renameEditorEl.classList.toggle("open");
-      });
+      el("toggleRenameBtn").onclick = () => { el("renameInput").value = listNames[active]; el("renameDrawer").classList.toggle("open"); };
+      el("cancelRenameBtn").onclick = () => el("renameDrawer").classList.remove("open");
+      el("saveRenameBtn").onclick = () => {
+        const v = el("renameInput").value.trim();
+        if (!v) { toast("Name required"); return; }
+        listNames[active] = v; saveNames(); el("renameDrawer").classList.remove("open"); renderTabs(); renderBills(); toast("Renamed");
+      };
+      el("clearListBtn").onclick = () => { if (!lists[active].length) return; lists[active] = []; saveLists(); renderTabs(); renderBills(); toast("Cleared"); };
+      el("searchInput").addEventListener("input", renderBills);
+      el("allListsChk").addEventListener("change", renderBills);
 
-      cancelRenameBtn.addEventListener("click", function () {
-        renameEditorEl.classList.remove("open");
-      });
+      // Private JSON Backup Export / Import
+      el("exportJsonBtn").onclick = () => {
+        const payload = JSON.stringify({ app: "HarvestCalx", version: 6, exportedAt: new Date().toISOString(), listNames, lists }, null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "HarvestCalx-Private-Backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        toast("Backup exported");
+      };
 
-      saveRenameBtn.addEventListener("click", function () {
-        const val = renameInputEl.value.trim();
-        if (!val) {
-          showToast("List name cannot be empty");
-          return;
-        }
-        listNames[activeListIdx] = val;
-        saveListNames();
-        renameEditorEl.classList.remove("open");
-        renderTabs();
-        renderBills();
-        showToast("List renamed to " + val);
-      });
+      el("importJsonInput").onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result || "{}"));
+            if (!Array.isArray(data.lists) || data.lists.length !== 4) { toast("Invalid backup file"); return; }
+            lists = data.lists.map((a) => (Array.isArray(a) ? a : []));
+            if (Array.isArray(data.listNames) && data.listNames.length === 4) listNames = data.listNames;
+            saveLists(); saveNames(); renderTabs(); renderBills();
+            toast("Backup imported");
+          } catch (_) { toast("Could not read JSON"); }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      };
 
-      clearListBtn.addEventListener("click", function () {
-        if (lists[activeListIdx].length === 0) return;
-        lists[activeListIdx] = [];
-        saveLists();
-        renderTabs();
-        renderBills();
-        showToast("Cleared " + listNames[activeListIdx]);
-      });
-
-      searchInputEl.addEventListener("input", renderBills);
-      searchAllListsChk.addEventListener("change", renderBills);
-
-      // Initialize
-      loadState();
+      load();
       renderTabs();
       renderBills();
-
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("sw.js").catch(function () {});
-        });
-      }
+      if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
     })();
   </script>
 </body>

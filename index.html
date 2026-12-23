@@ -3,557 +3,318 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#d98a00" />
-  <meta name="description" content="This application is used for calculating harvest bills easily." />
+  <meta name="theme-color" content="#d99018" />
+  <meta name="description" content="HarvestCalx — Offline-first harvest time, billing, and 4-list customer ledger." />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
-  <title>HarvestCalx — Harvest Time &amp; Billing Calculator</title>
+  <title>HarvestCalx — OriginOS Glass Edition</title>
   <style>
     :root {
-      --bg: #f6f1e6;
-      --bg-top: #ece3cf;
-      --surface: #fffdf8;
-      --surface-soft: #f9f4e8;
-      --primary: #c97a00;
-      --primary-dark: #9c5d00;
-      --primary-light: #fef2d6;
-      --olive: #3b4722;
-      --olive-light: #eaeee0;
-      --text: #2c281c;
-      --muted: #665f4d;
-      --border: #dfd4be;
+      --bg-a: #f6efe2;
+      --bg-b: #e7dcc7;
+      --orb-1: rgba(227, 152, 24, 0.28);
+      --orb-2: rgba(98, 126, 62, 0.22);
+      --orb-3: rgba(196, 118, 28, 0.18);
+      --glass: rgba(255, 253, 248, 0.72);
+      --glass-strong: rgba(255, 252, 245, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --hairline: rgba(65, 53, 28, 0.12);
+      --ink: #252117;
+      --muted: #655e4c;
+      --accent: #c97a00;
+      --accent-deep: #985900;
+      --accent-soft: rgba(201, 122, 0, 0.14);
+      --olive: #3b4a24;
+      --olive-soft: rgba(59, 74, 36, 0.12);
       --danger: #b42318;
-      --danger-soft: #fee4e2;
-      --shadow: 0 6px 20px rgba(59, 46, 20, 0.08);
-      --radius: 16px;
+      --danger-soft: rgba(180, 35, 24, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --shadow-glass: 0 14px 36px rgba(49, 38, 16, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 260px);
-      color: var(--text);
-      padding: 16px 12px 48px;
-      line-height: 1.45;
+      min-height: 100vh;
+      font-family: "Inter", "SF Pro Display", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(155deg, var(--bg-a) 0%, var(--bg-b) 100%);
+      padding: 20px 14px 64px;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    .container {
-      max-width: 960px;
+    /* Ambient blurred accents for OriginOS 6 glass blocks */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(72px);
+    }
+    .orb-1 { width: 340px; height: 340px; top: -80px; left: -60px; background: var(--orb-1); }
+    .orb-2 { width: 380px; height: 380px; top: 24%; right: -110px; background: var(--orb-2); }
+    .orb-3 { width: 320px; height: 320px; bottom: -90px; left: 22%; background: var(--orb-3); }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
       margin: 0 auto;
     }
 
-    header {
-      text-align: center;
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+    }
+
+    /* Top Bento Header */
+    .hero {
+      border-radius: var(--radius-xl);
+      padding: 24px;
       margin-bottom: 18px;
-    }
-
-    .logo-wrap {
-      width: 92px;
-      height: 92px;
-      margin: 0 auto 10px;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 2px solid var(--border);
-      box-shadow: 0 8px 20px rgba(59, 46, 20, 0.14);
-      background: var(--bg-top);
-    }
-
-    .logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    header h1 {
-      margin: 0 0 6px;
-      font-size: clamp(1.5rem, 4vw, 2rem);
-      color: var(--olive);
-      letter-spacing: -0.02em;
-    }
-
-    .creator-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      border: 1px solid #f0d08a;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .app-desc {
-      margin: 0 auto 8px;
-      max-width: 640px;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .nav-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .nav-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      background: var(--olive);
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(59, 71, 34, 0.18);
-    }
-
-    .desc-editor {
-      display: none;
-      max-width: 560px;
-      margin: 10px auto 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: var(--shadow);
-      text-align: left;
-    }
-
-    .desc-editor.open {
-      display: block;
-    }
-
-    .grid-2 {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (min-width: 760px) {
+      .hero { grid-template-columns: auto 1fr auto; padding: 28px 32px; }
     }
 
-    @media (min-width: 780px) {
-      .grid-2 {
-        grid-template-columns: 1fr 1fr;
+    .hero-brand { display: flex; align-items: center; gap: 16px; }
+    .logo-box {
+      width: 74px; height: 74px; border-radius: 22px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.9);
+      box-shadow: 0 10px 24px rgba(59, 46, 20, 0.14);
+      flex-shrink: 0;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--accent-deep); background: var(--accent-soft);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .hero h1 { margin: 0; font-size: clamp(1.55rem, 3.6vw, 2.1rem); font-weight: 800; letter-spacing: -0.03em; color: var(--olive); }
+    .hero p { margin: 6px 0 0; color: var(--muted); font-size: 0.94rem; max-width: 560px; }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Klotski Bento Grid */
+    .klotski-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 820px) {
+      .klotski-grid {
+        grid-template-columns: 1.08fr 0.92fr;
+        align-items: start;
       }
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
+    .block {
+      border-radius: var(--radius-xl);
+      padding: 24px;
     }
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
+    .block-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .block-title {
+      margin: 0; font-size: 1.16rem; font-weight: 800; color: var(--olive);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .tag {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 4px 10px; border-radius: 999px; background: var(--olive-soft); color: var(--olive);
     }
 
-    .card-title {
-      margin: 0;
-      font-size: 1.12rem;
-      color: var(--olive);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 520px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
-    .badge {
-      display: inline-block;
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      border: 1px solid #f0d08a;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
+    .field { margin-bottom: 14px; }
     label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 5px;
+      display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted);
+      margin-bottom: 6px; letter-spacing: 0.01em;
     }
 
-    input[type="text"],
-    input[type="tel"],
-    input[type="date"],
-    input[type="time"],
-    input[type="number"],
-    select,
-    textarea {
+    input, select, textarea {
       width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--hairline);
+      background: var(--glass-strong);
+      color: var(--ink);
       font-size: 1rem;
-      color: var(--text);
-      background: #fff;
       font-family: inherit;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
-
-    textarea {
-      resize: vertical;
-      min-height: 64px;
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
+    input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(201, 122, 0, 0.16);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(201, 122, 0, 0.16);
     }
 
-    .summary-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin: 12px 0;
+    /* Segmented mode switch for Block 1 */
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: rgba(59, 74, 36, 0.08);
+      padding: 5px; border-radius: 14px; margin-bottom: 16px;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 10px; border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--glass-strong); color: var(--olive);
+      box-shadow: 0 4px 12px rgba(49, 38, 16, 0.08);
     }
 
-    .summary-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 2px;
+    .metric-tile {
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin: 14px 0;
     }
+    .metric-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .metric-val { font-size: 1.65rem; font-weight: 800; color: var(--olive); letter-spacing: -0.02em; margin-top: 2px; }
+    .metric-val.gold { font-size: 2.15rem; color: var(--accent-deep); }
+    .metric-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
 
-    .summary-value {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: var(--olive);
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    button, .link-btn {
+      border: none; border-radius: 14px; padding: 12px 16px;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: inherit; transition: transform 0.1s ease, background 0.15s ease;
     }
+    button:active, .link-btn:active { transform: scale(0.97); }
 
-    .summary-value.money {
-      font-size: 1.9rem;
-      color: var(--primary-dark);
-    }
+    .btn-primary { background: linear-gradient(135deg, #d68500, #b66b00); color: #fff; flex: 1 1 auto; box-shadow: 0 8px 20px rgba(182, 107, 0, 0.25); }
+    .btn-olive { background: var(--olive); color: #fff; flex: 1 1 auto; }
+    .btn-soft { background: rgba(255, 255, 255, 0.7); color: var(--olive); border: 1px solid var(--hairline); flex: 1 1 auto; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--hairline); padding: 8px 12px; font-size: 0.82rem; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); padding: 8px 12px; font-size: 0.82rem; }
 
-    .sub-note {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 2px;
+    .preset-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill {
+      padding: 7px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      background: rgba(255, 255, 255, 0.65); color: var(--olive); border: 1px solid var(--hairline);
     }
+    .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+    .panel-drawer {
+      display: none; margin-top: 12px; padding: 14px;
+      border-radius: var(--radius-md); background: rgba(255,255,255,0.52); border: 1px solid var(--hairline);
     }
+    .panel-drawer.open { display: block; }
 
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
-      font-family: inherit;
+    .log-list { margin-top: 16px; max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.58); border: 1px solid var(--hairline);
     }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      flex: 1 1 auto;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-dark);
-    }
-
-    .btn-secondary {
-      background: var(--olive-light);
-      color: var(--olive);
-      border: 1px solid #cbd3b8;
-      flex: 1 1 auto;
-    }
-
-    .btn-accent {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      border: 1px solid #f0d08a;
-    }
-
-    .btn-olive {
-      background: var(--olive);
-      color: #fff;
-      flex: 1 1 auto;
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      font-size: 0.8rem;
-    }
-
-    .btn-danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-      padding: 6px 10px;
-      font-size: 0.8rem;
-    }
-
-    .save-list-panel {
-      background: var(--surface-soft);
-      border: 1.5px dashed #d5c6a5;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 12px;
-    }
-
-    .session-list {
-      margin-top: 14px;
-      border-top: 1px dashed var(--border);
-      padding-top: 12px;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-
-    .session-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 10px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 8px;
-    }
-
-    .session-info strong {
-      display: block;
-      font-size: 0.92rem;
-    }
-
-    .session-info span {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .empty-state {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.86rem;
-      padding: 12px 0;
-    }
-
-    .preset-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-top: 8px;
-    }
-
-    .preset-pill {
-      background: #f5efe1;
-      color: var(--olive);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .preset-pill.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .preset-editor {
-      display: none;
-      margin-top: 10px;
-      padding: 10px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    .preset-editor.open {
-      display: block;
-    }
+    .log-item strong { display: block; font-size: 0.92rem; }
+    .log-item span { font-size: 0.8rem; color: var(--muted); }
 
     .breakdown {
-      background: #fcf9f2;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      margin-top: 10px;
+      margin-top: 14px; padding: 14px 16px; border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.5); border: 1px solid var(--hairline); font-size: 0.88rem;
+    }
+    .bd-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--hairline); }
+    .bd-row:last-child { border-bottom: none; font-weight: 800; color: var(--olive); padding-top: 8px; }
+
+    .save-glass {
+      margin-top: 16px; padding: 16px; border-radius: var(--radius-lg);
+      background: rgba(201, 122, 0, 0.08); border: 1px solid rgba(201, 122, 0, 0.24);
     }
 
-    .breakdown-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 4px 0;
-      border-bottom: 1px dashed #e5dcc9;
+    /* Block 3 Full-Width Flashcard Bento */
+    .flash-block { margin-top: 18px; border-radius: var(--radius-xl); padding: 24px; }
+    .flash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); gap: 12px; }
+    .flash-card {
+      background: rgba(255, 255, 255, 0.62); border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg); padding: 16px 12px; text-align: center; color: var(--ink);
     }
+    .flash-card.featured {
+      background: linear-gradient(145deg, rgba(214,133,0,0.92), rgba(164,96,0,0.92));
+      color: #fff; border-color: rgba(255,255,255,0.5);
+    }
+    .fc-t { font-size: 0.84rem; font-weight: 700; opacity: 0.88; }
+    .fc-a { font-size: 1.24rem; font-weight: 800; margin-top: 4px; }
+    .fc-h { font-size: 0.72rem; opacity: 0.75; margin-top: 4px; }
 
-    .breakdown-row:last-child {
-      border-bottom: none;
-      font-weight: 700;
-      color: var(--olive);
-      padding-top: 6px;
-    }
-
-    .flash-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 10px;
-    }
-
-    .flashcard {
-      background: var(--surface-soft);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 10px;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .flashcard:hover,
-    .flashcard:active {
-      transform: translateY(-2px);
-      border-color: var(--primary);
-      box-shadow: 0 8px 18px rgba(201, 122, 0, 0.14);
-    }
-
-    .flashcard.featured {
-      background: linear-gradient(135deg, #c97a00 0%, #e09a1e 100%);
-      border-color: var(--olive);
-      color: #fff;
-    }
-
-    .flashcard .fc-time {
-      font-size: 0.86rem;
-      font-weight: 700;
-      opacity: 0.9;
-      margin-bottom: 4px;
-    }
-
-    .flashcard .fc-amt {
-      font-size: 1.2rem;
-      font-weight: 800;
-    }
-
-    .flashcard .fc-hint {
-      font-size: 0.7rem;
-      margin-top: 4px;
-      opacity: 0.78;
-    }
+    .empty { text-align: center; color: var(--muted); padding: 16px 8px; font-size: 0.88rem; }
 
     .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 20px;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--olive);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 999;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+      background: rgba(37, 33, 23, 0.92); color: #fff; backdrop-filter: blur(12px);
+      padding: 12px 18px; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 999;
     }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    footer {
-      text-align: center;
-      margin-top: 22px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    footer strong {
-      color: var(--olive);
-    }
+    footer { text-align: center; margin-top: 26px; font-size: 0.82rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="logo-wrap">
-        <img src="logo.jpg" alt="HarvestCalx Logo" />
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="shell">
+    <header class="glass hero">
+      <div class="hero-brand">
+        <div class="logo-box"><img src="logo.jpg" alt="HarvestCalx" /></div>
+        <div>
+          <div class="eyebrow">OriginOS Glass Edition • Offline First</div>
+          <h1>HarvestCalx</h1>
+          <p id="appDesc">Calculate harvest bills effortlessly, save across 4 editable customer lists, and share privately device-to-device.</p>
+        </div>
       </div>
-      <h1>HarvestCalx</h1>
-      <div class="creator-badge">Created by Pandraju Charan</div>
-      <p class="app-desc" id="appDescriptionText">This application is used for calculating harvest bills easily — track customer harvest times, calculate exact ₹ bills, save them to 4 customer lists, and work offline.</p>
-      <div class="nav-bar">
-        <a href="lists.html" class="nav-link">Saved Customer Lists (4) &rarr;</a>
-        <button type="button" class="btn-ghost" id="toggleDescEditorBtn">Edit Description</button>
+      <div class="hero-actions">
+        <a href="lists.html" class="link-btn btn-olive">4 Customer Lists &rarr;</a>
+        <button type="button" class="btn-ghost" id="toggleDescBtn">Edit Note</button>
       </div>
-      <div class="desc-editor" id="descEditor">
-        <label for="descInput">Custom App Description (saved on this device)</label>
-        <textarea id="descInput" placeholder="Enter a short description for this calculator..."></textarea>
+      <div class="panel-drawer" id="descDrawer" style="grid-column: 1 / -1;">
+        <label for="descInput">App Description</label>
+        <textarea id="descInput"></textarea>
         <div class="btn-row">
-          <button type="button" class="btn-primary" id="saveDescBtn">Save Description</button>
+          <button type="button" class="btn-primary" id="saveDescBtn">Save Note</button>
           <button type="button" class="btn-ghost" id="cancelDescBtn">Cancel</button>
         </div>
       </div>
     </header>
 
-    <div class="grid-2">
-      <!-- BLOCK 1: HARVEST TIME -->
-      <section class="card" aria-label="Harvest Time Calculator">
-        <div class="card-header">
-          <h2 class="card-title"><span class="badge">Block 1</span> Harvest Time</h2>
+    <div class="klotski-grid">
+      <!-- BLOCK 1 -->
+      <section class="glass block" aria-label="Harvest Time">
+        <div class="block-head">
+          <h2 class="block-title"><span class="tag">Block 1</span> Harvest Time</h2>
           <button type="button" class="btn-danger" id="clearSessionsBtn">Clear Log</button>
         </div>
 
-        <div class="row-2">
+        <div class="grid-2">
           <div class="field">
             <label for="billDate">Date</label>
             <input type="date" id="billDate" />
@@ -569,63 +330,79 @@
           <input type="text" id="customerName" placeholder="e.g., Ramesh / Field 2" />
         </div>
 
-        <div class="row-2">
-          <div class="field">
-            <label for="startTime">Starting Time</label>
-            <input type="time" id="startTime" value="06:00" />
-          </div>
-          <div class="field">
-            <label for="endTime">Ending Time</label>
-            <input type="time" id="endTime" value="07:30" />
-          </div>
+        <div class="mode-switch" role="tablist">
+          <button type="button" class="mode-btn active" id="modeRangeBtn">Start &amp; End Time</button>
+          <button type="button" class="mode-btn" id="modeDirectBtn">Direct Total Time</button>
         </div>
 
-        <div class="summary-box">
-          <div class="summary-label">Current Session Time</div>
-          <div class="summary-value" id="currentDurationDisplay">1h 30m</div>
-          <div class="sub-note" id="currentMinutesDisplay">90 minutes total</div>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" class="btn-primary" id="addSessionBtn">+ Add to Session Log</button>
-        </div>
-
-        <div class="summary-box" style="background: var(--olive-light); border-color: #cbd3b8;">
-          <div class="summary-label">Combined Total Harvest Time (<span id="sessionCount">0</span> entries)</div>
-          <div class="summary-value" id="totalDurationDisplay">0h 0m</div>
-          <div class="sub-note" id="totalMinutesDisplay">0 minutes total</div>
-        </div>
-
-        <div class="session-list" id="sessionList">
-          <div class="empty-state">No customer sessions logged yet.</div>
-        </div>
-      </section>
-
-      <!-- BLOCK 2: BILLING CALCULATOR -->
-      <section class="card" aria-label="Billing Calculator">
-        <div class="card-header">
-          <h2 class="card-title"><span class="badge">Block 2</span> Money &amp; Billing</h2>
-          <button type="button" class="btn-ghost" id="resetRateBtn">Reset to ₹3,000</button>
-        </div>
-
-        <div class="field">
-          <label for="hourlyRate">Rate per Hour (₹) — edit anytime per customer</label>
-          <input type="number" id="hourlyRate" min="0" step="50" value="3000" inputmode="numeric" />
-          <div class="preset-bar" id="presetBar"></div>
-          <div class="btn-row" style="margin-top: 6px;">
-            <button type="button" class="btn-ghost" id="togglePresetEditorBtn">Edit Presets</button>
-          </div>
-          <div class="preset-editor" id="presetEditor">
-            <label for="presetInput">Enter rates separated by commas (₹)</label>
-            <input type="text" id="presetInput" placeholder="2500, 3000, 3500, 4000" />
-            <div class="btn-row">
-              <button type="button" class="btn-primary" id="savePresetsBtn">Save Presets</button>
-              <button type="button" class="btn-ghost" id="cancelPresetsBtn">Cancel</button>
+        <div id="rangeInputs">
+          <div class="grid-2">
+            <div class="field">
+              <label for="startTime">Starting Time</label>
+              <input type="time" id="startTime" value="06:00" />
+            </div>
+            <div class="field">
+              <label for="endTime">Ending Time</label>
+              <input type="time" id="endTime" value="07:30" />
             </div>
           </div>
         </div>
 
-        <div class="row-2">
+        <div id="directInputs" style="display:none;">
+          <div class="grid-2">
+            <div class="field">
+              <label for="directHours">Direct Hours</label>
+              <input type="number" id="directHours" min="0" step="1" value="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="directMinutes">Direct Minutes</label>
+              <input type="number" id="directMinutes" min="0" max="59" step="1" value="0" inputmode="numeric" />
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-label">Current Session Time</div>
+          <div class="metric-val" id="currentDurDisplay">1h 30m</div>
+          <div class="metric-sub" id="currentMinDisplay">90 minutes total</div>
+        </div>
+
+        <button type="button" class="btn-primary" id="addSessionBtn" style="width:100%;">+ Add to Session Log</button>
+
+        <div class="metric-tile" style="background: rgba(59,74,36,0.08);">
+          <div class="metric-label">Combined Log (<span id="sessionCount">0</span> entries)</div>
+          <div class="metric-val" id="totalDurDisplay">0h 0m</div>
+          <div class="metric-sub" id="totalMinDisplay">0 minutes total</div>
+        </div>
+
+        <div class="log-list" id="sessionList"></div>
+      </section>
+
+      <!-- BLOCK 2 -->
+      <section class="glass block" aria-label="Money & Billing">
+        <div class="block-head">
+          <h2 class="block-title"><span class="tag">Block 2</span> Money &amp; Billing</h2>
+          <button type="button" class="btn-ghost" id="resetRateBtn">Reset ₹3,000</button>
+        </div>
+
+        <div class="field">
+          <label for="hourlyRate">Rate per Hour (₹)</label>
+          <input type="number" id="hourlyRate" min="0" step="50" value="3000" inputmode="numeric" />
+          <div class="preset-strip" id="presetStrip"></div>
+          <div class="btn-row">
+            <button type="button" class="btn-ghost" id="togglePresetBtn">Edit Presets</button>
+          </div>
+          <div class="panel-drawer" id="presetDrawer">
+            <label for="presetInput">Comma-separated rates (₹)</label>
+            <input type="text" id="presetInput" placeholder="2500, 3000, 3500, 4000" />
+            <div class="btn-row">
+              <button type="button" class="btn-primary" id="savePresetBtn">Save Presets</button>
+              <button type="button" class="btn-ghost" id="cancelPresetBtn">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
           <div class="field">
             <label for="billHours">Hours</label>
             <input type="number" id="billHours" min="0" step="1" value="1" inputmode="numeric" />
@@ -637,44 +414,29 @@
         </div>
 
         <div class="btn-row">
-          <button type="button" class="btn-secondary" id="useLastSessionBtn">Use Last Session Time</button>
-          <button type="button" class="btn-accent" id="useTotalTimeBtn">Use Total Harvest Time</button>
+          <button type="button" class="btn-soft" id="useLastBtn">Use Last Session</button>
+          <button type="button" class="btn-soft" id="useTotalBtn">Use Total Time</button>
         </div>
 
-        <div class="summary-box">
-          <div class="summary-label">Total Amount Payable</div>
-          <div class="summary-value money" id="totalAmountDisplay">₹4,500</div>
-          <div class="sub-note" id="billTimeLabel">For 1h 30m at ₹3,000/hr</div>
+        <div class="metric-tile">
+          <div class="metric-label">Total Amount Payable</div>
+          <div class="metric-val gold" id="totalAmountDisplay">₹4,500</div>
+          <div class="metric-sub" id="billTimeLabel">For 1h 30m at ₹3,000/hr</div>
         </div>
 
         <div class="breakdown">
-          <div class="breakdown-row">
-            <span>Per-minute rate</span>
-            <span id="perMinuteDisplay">₹50.00 / min</span>
-          </div>
-          <div class="breakdown-row">
-            <span>Hours charge (<span id="bdHoursLabel">1h</span>)</span>
-            <span id="bdHoursCharge">₹3,000</span>
-          </div>
-          <div class="breakdown-row">
-            <span>Minutes charge (<span id="bdMinutesLabel">30m</span>)</span>
-            <span id="bdMinutesCharge">₹1,500</span>
-          </div>
-          <div class="breakdown-row">
-            <span>Grand Total</span>
-            <span id="bdGrandTotal">₹4,500</span>
-          </div>
+          <div class="bd-row"><span>Per-minute rate</span><span id="perMinDisplay">₹50.00 / min</span></div>
+          <div class="bd-row"><span>Hours charge (<span id="bdHLabel">1h</span>)</span><span id="bdHCharge">₹3,000</span></div>
+          <div class="bd-row"><span>Minutes charge (<span id="bdMLabel">30m</span>)</span><span id="bdMCharge">₹1,500</span></div>
+          <div class="bd-row"><span>Grand Total</span><span id="bdTotal">₹4,500</span></div>
         </div>
 
-        <div class="save-list-panel">
-          <div class="field" style="margin-bottom: 8px;">
-            <label for="targetListSelect">Save This Bill to List (1–4)</label>
-            <select id="targetListSelect"></select>
+        <div class="save-glass">
+          <div class="field" style="margin-bottom:10px;">
+            <label for="listSelect">Save Bill to Customer List (1–4)</label>
+            <select id="listSelect"></select>
           </div>
-          <div class="btn-row" style="margin-top: 6px;">
-            <button type="button" class="btn-olive" id="saveBillToListBtn">Save Bill to Selected List</button>
-          </div>
-          <div class="sub-note" style="margin-top: 6px;">Uses Date, Customer Name, Phone, and Start/End times from Block 1 + Amount from Block 2.</div>
+          <button type="button" class="btn-olive" id="saveBillBtn" style="width:100%;">Save Bill to Selected List</button>
         </div>
 
         <div class="btn-row">
@@ -683,18 +445,17 @@
       </section>
     </div>
 
-    <!-- BLOCK 3: QUICK-REFERENCE RATE FLASHCARDS -->
-    <section class="card" aria-label="Quick-Reference Rate Flashcards">
-      <div class="card-header">
-        <h2 class="card-title"><span class="badge">Block 3</span> Quick-Reference Rate Flashcards</h2>
-        <span class="sub-note" id="flashcardRateNote">Tap any card to fill Block 2 • Rate: ₹3,000/hr</span>
+    <!-- BLOCK 3 -->
+    <section class="glass flash-block" aria-label="Rate Flashcards">
+      <div class="block-head">
+        <h2 class="block-title"><span class="tag">Block 3</span> Quick Rate Flashcards</h2>
+        <span class="metric-sub" id="flashNote">Tap to apply • ₹3,000/hr</span>
       </div>
-      <div class="flash-grid" id="flashcardGrid"></div>
+      <div class="flash-grid" id="flashGrid"></div>
     </section>
 
     <footer>
-      <strong>HarvestCalx</strong> • Created by <strong>Pandraju Charan</strong><br />
-      Data is saved locally on this device using browser storage.
+      <strong>HarvestCalx</strong> • Created by <strong>Pandraju Charan</strong> • Stored privately on this device.
     </footer>
   </div>
 
@@ -702,521 +463,340 @@
 
   <script>
     (function () {
-      const STORAGE_KEYS = {
+      const KEYS = {
         sessions: "harvest_calc_sessions_v1",
         rate: "harvest_calc_rate_v1",
         presets: "harvest_calc_presets_v1",
-        description: "harvest_calc_desc_v1",
+        desc: "harvest_calc_desc_v1",
         listNames: "harvest_calc_list_names_v1",
         lists: "harvest_calc_lists_v1"
       };
 
       const DEFAULT_RATE = 3000;
       const DEFAULT_PRESETS = [2500, 3000, 3500, 4000];
-      const DEFAULT_DESCRIPTION = "This application is used for calculating harvest bills easily — track customer harvest times, calculate exact ₹ bills, save them to 4 customer lists, and work offline.";
       const DEFAULT_LIST_NAMES = ["List 1", "List 2", "List 3", "List 4"];
-      const FLASHCARD_MINUTES = [5, 10, 15, 20, 30, 45, 60];
+      const FLASH_MINS = [5, 10, 15, 20, 30, 45, 60];
 
+      let timeMode = "range"; // "range" | "direct"
       let sessions = [];
       let presets = DEFAULT_PRESETS.slice();
       let listNames = DEFAULT_LIST_NAMES.slice();
       let lists = [[], [], [], []];
       let toastTimer = null;
 
-      // DOM elements
-      const appDescriptionTextEl = document.getElementById("appDescriptionText");
-      const toggleDescEditorBtn = document.getElementById("toggleDescEditorBtn");
-      const descEditorEl = document.getElementById("descEditor");
-      const descInputEl = document.getElementById("descInput");
-      const saveDescBtn = document.getElementById("saveDescBtn");
-      const cancelDescBtn = document.getElementById("cancelDescBtn");
+      const el = (id) => document.getElementById(id);
 
-      const billDateEl = document.getElementById("billDate");
-      const customerPhoneEl = document.getElementById("customerPhone");
-      const customerNameEl = document.getElementById("customerName");
-      const startTimeEl = document.getElementById("startTime");
-      const endTimeEl = document.getElementById("endTime");
-      const currentDurationEl = document.getElementById("currentDurationDisplay");
-      const currentMinutesEl = document.getElementById("currentMinutesDisplay");
-      const totalDurationEl = document.getElementById("totalDurationDisplay");
-      const totalMinutesEl = document.getElementById("totalMinutesDisplay");
-      const sessionCountEl = document.getElementById("sessionCount");
-      const sessionListEl = document.getElementById("sessionList");
-      const addSessionBtn = document.getElementById("addSessionBtn");
-      const clearSessionsBtn = document.getElementById("clearSessionsBtn");
+      const todayISO = () => {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      };
 
-      const hourlyRateEl = document.getElementById("hourlyRate");
-      const resetRateBtn = document.getElementById("resetRateBtn");
-      const presetBarEl = document.getElementById("presetBar");
-      const togglePresetEditorBtn = document.getElementById("togglePresetEditorBtn");
-      const presetEditorEl = document.getElementById("presetEditor");
-      const presetInputEl = document.getElementById("presetInput");
-      const savePresetsBtn = document.getElementById("savePresetsBtn");
-      const cancelPresetsBtn = document.getElementById("cancelPresetsBtn");
+      const fmtINR = (n, dec) => {
+        const v = Number.isFinite(n) ? n : 0;
+        return dec ? "₹" + v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                   : "₹" + Math.round(v).toLocaleString("en-IN");
+      };
 
-      const billHoursEl = document.getElementById("billHours");
-      const billMinutesEl = document.getElementById("billMinutes");
-      const useLastSessionBtn = document.getElementById("useLastSessionBtn");
-      const useTotalTimeBtn = document.getElementById("useTotalTimeBtn");
+      const fmtDur = (mins) => {
+        const m = Math.max(0, Math.round(mins));
+        return Math.floor(m / 60) + "h " + (m % 60) + "m";
+      };
 
-      const totalAmountEl = document.getElementById("totalAmountDisplay");
-      const billTimeLabelEl = document.getElementById("billTimeLabel");
-      const perMinuteEl = document.getElementById("perMinuteDisplay");
-      const bdHoursLabelEl = document.getElementById("bdHoursLabel");
-      const bdHoursChargeEl = document.getElementById("bdHoursCharge");
-      const bdMinutesLabelEl = document.getElementById("bdMinutesLabel");
-      const bdMinutesChargeEl = document.getElementById("bdMinutesCharge");
-      const bdGrandTotalEl = document.getElementById("bdGrandTotal");
-      const copyBillBtn = document.getElementById("copyBillBtn");
+      const toast = (msg) => {
+        const t = el("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+      };
 
-      const targetListSelectEl = document.getElementById("targetListSelect");
-      const saveBillToListBtn = document.getElementById("saveBillToListBtn");
-
-      const flashcardGridEl = document.getElementById("flashcardGrid");
-      const flashcardRateNoteEl = document.getElementById("flashcardRateNote");
-      const toastEl = document.getElementById("toast");
-
-      function getTodayISO() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const d = String(now.getDate()).padStart(2, "0");
-        return y + "-" + m + "-" + d;
-      }
-
-      function formatINR(amount, decimals) {
-        const val = Number.isFinite(amount) ? amount : 0;
-        if (decimals) {
-          return "₹" + val.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-        return "₹" + Math.round(val).toLocaleString("en-IN");
-      }
-
-      function formatDuration(totalMinutes) {
-        const mins = Math.max(0, Math.round(totalMinutes));
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
-        return h + "h " + m + "m";
-      }
-
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add("show");
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          toastEl.classList.remove("show");
-        }, 2400);
-      }
-
-      function loadState() {
-        billDateEl.value = getTodayISO();
+      function load() {
+        el("billDate").value = todayISO();
         try {
-          const savedDesc = localStorage.getItem(STORAGE_KEYS.description);
-          if (savedDesc && savedDesc.trim() !== "") {
-            appDescriptionTextEl.textContent = savedDesc;
-          }
-          const savedSessions = localStorage.getItem(STORAGE_KEYS.sessions);
-          if (savedSessions) {
-            const parsed = JSON.parse(savedSessions);
-            if (Array.isArray(parsed)) sessions = parsed;
-          }
-          const savedRate = localStorage.getItem(STORAGE_KEYS.rate);
-          if (savedRate !== null && savedRate !== "") {
-            hourlyRateEl.value = savedRate;
-          }
-          const savedPresets = localStorage.getItem(STORAGE_KEYS.presets);
-          if (savedPresets) {
-            const parsedPresets = JSON.parse(savedPresets);
-            if (Array.isArray(parsedPresets) && parsedPresets.length > 0) {
-              presets = parsedPresets.map(Number).filter(function (n) { return n > 0; });
-            }
-          }
-          const savedListNames = localStorage.getItem(STORAGE_KEYS.listNames);
-          if (savedListNames) {
-            const parsedNames = JSON.parse(savedListNames);
-            if (Array.isArray(parsedNames) && parsedNames.length === 4) {
-              listNames = parsedNames;
-            }
-          }
-          const savedLists = localStorage.getItem(STORAGE_KEYS.lists);
-          if (savedLists) {
-            const parsedLists = JSON.parse(savedLists);
-            if (Array.isArray(parsedLists) && parsedLists.length === 4) {
-              lists = parsedLists.map(function (arr) { return Array.isArray(arr) ? arr : []; });
-            }
-          }
-        } catch (err) {
-          // Ignore storage errors
+          const d = localStorage.getItem(KEYS.desc);
+          if (d && d.trim()) el("appDesc").textContent = d;
+          const s = JSON.parse(localStorage.getItem(KEYS.sessions) || "[]");
+          if (Array.isArray(s)) sessions = s;
+          const r = localStorage.getItem(KEYS.rate);
+          if (r !== null && r !== "") el("hourlyRate").value = r;
+          const p = JSON.parse(localStorage.getItem(KEYS.presets) || "null");
+          if (Array.isArray(p) && p.length) presets = p.map(Number).filter((n) => n > 0);
+          const ln = JSON.parse(localStorage.getItem(KEYS.listNames) || "null");
+          if (Array.isArray(ln) && ln.length === 4) listNames = ln;
+          const l = JSON.parse(localStorage.getItem(KEYS.lists) || "null");
+          if (Array.isArray(l) && l.length === 4) lists = l.map((a) => (Array.isArray(a) ? a : []));
+        } catch (_) {}
+      }
+
+      const saveSessions = () => { try { localStorage.setItem(KEYS.sessions, JSON.stringify(sessions)); } catch (_) {} };
+      const saveLists = () => { try { localStorage.setItem(KEYS.lists, JSON.stringify(lists)); } catch (_) {} };
+
+      function getSessionMins() {
+        if (timeMode === "direct") {
+          const h = Math.max(0, Math.floor(Number(el("directHours").value) || 0));
+          let m = Math.max(0, Math.floor(Number(el("directMinutes").value) || 0));
+          if (m > 59) { m = 59; el("directMinutes").value = "59"; }
+          return h * 60 + m;
         }
-      }
-
-      function saveSessions() {
-        try { localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify(sessions)); } catch (err) {}
-      }
-
-      function saveRate(rate) {
-        try { localStorage.setItem(STORAGE_KEYS.rate, String(rate)); } catch (err) {}
-      }
-
-      function savePresets() {
-        try { localStorage.setItem(STORAGE_KEYS.presets, JSON.stringify(presets)); } catch (err) {}
-      }
-
-      function saveLists() {
-        try { localStorage.setItem(STORAGE_KEYS.lists, JSON.stringify(lists)); } catch (err) {}
-      }
-
-      function renderListDropdown() {
-        targetListSelectEl.innerHTML = "";
-        for (let i = 0; i < 4; i++) {
-          const opt = document.createElement("option");
-          opt.value = String(i);
-          opt.textContent = listNames[i] + " (" + lists[i].length + " bills)";
-          targetListSelectEl.appendChild(opt);
-        }
-      }
-
-      function getCurrentSessionMinutes() {
-        const startVal = startTimeEl.value || "00:00";
-        const endVal = endTimeEl.value || "00:00";
-        const sp = startVal.split(":").map(Number);
-        const ep = endVal.split(":").map(Number);
+        const sp = (el("startTime").value || "00:00").split(":").map(Number);
+        const ep = (el("endTime").value || "00:00").split(":").map(Number);
         let diff = (ep[0] * 60 + ep[1]) - (sp[0] * 60 + sp[1]);
         if (diff < 0) diff += 1440;
         return diff;
       }
 
-      function updateCurrentSessionDisplay() {
-        const mins = getCurrentSessionMinutes();
-        currentDurationEl.textContent = formatDuration(mins);
-        currentMinutesEl.textContent = mins + " minutes total";
+      function updateSessionPreview() {
+        const mins = getSessionMins();
+        el("currentDurDisplay").textContent = fmtDur(mins);
+        el("currentMinDisplay").textContent = mins + " minutes total";
       }
 
-      function getTotalLoggedMinutes() {
-        return sessions.reduce(function (sum, s) { return sum + (Number(s.minutes) || 0); }, 0);
-      }
+      const totalLoggedMins = () => sessions.reduce((a, b) => a + (Number(b.minutes) || 0), 0);
 
       function renderSessions() {
-        const totalMins = getTotalLoggedMinutes();
-        sessionCountEl.textContent = String(sessions.length);
-        totalDurationEl.textContent = formatDuration(totalMins);
-        totalMinutesEl.textContent = totalMins + " minutes total";
+        const total = totalLoggedMins();
+        el("sessionCount").textContent = String(sessions.length);
+        el("totalDurDisplay").textContent = fmtDur(total);
+        el("totalMinDisplay").textContent = total + " minutes total";
 
-        if (sessions.length === 0) {
-          sessionListEl.innerHTML = '<div class="empty-state">No customer sessions logged yet.</div>';
+        const wrap = el("sessionList");
+        if (!sessions.length) {
+          wrap.innerHTML = '<div class="empty">No sessions logged yet.</div>';
           return;
         }
-
-        sessionListEl.innerHTML = "";
-        sessions.forEach(function (s, idx) {
-          const item = document.createElement("div");
-          item.className = "session-item";
-
+        wrap.innerHTML = "";
+        sessions.forEach((s, idx) => {
+          const row = document.createElement("div");
+          row.className = "log-item";
           const info = document.createElement("div");
-          info.className = "session-info";
-          const title = document.createElement("strong");
-          title.textContent = s.name || ("Customer " + (idx + 1));
-          const sub = document.createElement("span");
-          sub.textContent = s.start + " – " + s.end + " • " + formatDuration(s.minutes) + (s.phone ? (" • " + s.phone) : "");
-          info.appendChild(title);
-          info.appendChild(sub);
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "btn-danger";
-          delBtn.textContent = "Remove";
-          delBtn.addEventListener("click", function () {
-            sessions.splice(idx, 1);
-            saveSessions();
-            renderSessions();
-            showToast("Session removed");
-          });
-
-          item.appendChild(info);
-          item.appendChild(delBtn);
-          sessionListEl.appendChild(item);
+          const timeText = s.directOnly ? "Direct total" : (s.start + " – " + s.end);
+          info.innerHTML = "<strong>" + (s.name || "Customer " + (idx + 1)) + "</strong><span>" +
+            timeText + " • " + fmtDur(s.minutes) + (s.phone ? " • " + s.phone : "") + "</span>";
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn-danger";
+          del.textContent = "Remove";
+          del.onclick = () => { sessions.splice(idx, 1); saveSessions(); renderSessions(); toast("Removed"); };
+          row.append(info, del);
+          wrap.appendChild(row);
         });
       }
 
-      function addSession() {
-        const mins = getCurrentSessionMinutes();
-        if (mins <= 0) {
-          showToast("End time must differ from start time");
-          return;
+      function renderListSelect() {
+        const sel = el("listSelect");
+        sel.innerHTML = "";
+        for (let i = 0; i < 4; i++) {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = listNames[i] + " (" + lists[i].length + " bills)";
+          sel.appendChild(opt);
         }
-        const name = customerNameEl.value.trim() || ("Customer " + (sessions.length + 1));
-        const phone = customerPhoneEl.value.trim();
+      }
+
+      function renderPresets() {
+        const cur = Math.max(0, Number(el("hourlyRate").value) || 0);
+        const bar = el("presetStrip");
+        bar.innerHTML = "";
+        presets.forEach((r) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pill" + (r === cur ? " active" : "");
+          b.textContent = fmtINR(r);
+          b.onclick = () => { el("hourlyRate").value = String(r); calc(); toast("Rate: " + fmtINR(r) + "/hr"); };
+          bar.appendChild(b);
+        });
+      }
+
+      function renderFlash(rate) {
+        el("flashNote").textContent = "Tap to apply • " + fmtINR(rate) + "/hr";
+        const g = el("flashGrid");
+        g.innerHTML = "";
+        FLASH_MINS.forEach((m) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "flash-card" + (m === 60 ? " featured" : "");
+          card.innerHTML = '<div class="fc-t">' + (m === 60 ? "1 Hour" : m + " min") + '</div>' +
+            '<div class="fc-a">' + fmtINR((rate / 60) * m) + '</div>' +
+            '<div class="fc-h">Tap to apply</div>';
+          card.onclick = () => {
+            el("billHours").value = String(Math.floor(m / 60));
+            el("billMinutes").value = String(m % 60);
+            calc();
+            toast("Applied " + (m === 60 ? "1h" : m + "m"));
+          };
+          g.appendChild(card);
+        });
+      }
+
+      function calc() {
+        const rate = Math.max(0, Number(el("hourlyRate").value) || 0);
+        const h = Math.max(0, Math.floor(Number(el("billHours").value) || 0));
+        let m = Math.max(0, Math.floor(Number(el("billMinutes").value) || 0));
+        if (m > 59) { m = 59; el("billMinutes").value = "59"; }
+
+        const perMin = rate / 60;
+        const hCharge = h * rate;
+        const mCharge = m * perMin;
+        const total = hCharge + mCharge;
+
+        el("totalAmountDisplay").textContent = fmtINR(total);
+        el("billTimeLabel").textContent = "For " + h + "h " + m + "m at " + fmtINR(rate) + "/hr";
+        el("perMinDisplay").textContent = fmtINR(perMin, true) + " / min";
+        el("bdHLabel").textContent = h + "h";
+        el("bdHCharge").textContent = fmtINR(hCharge);
+        el("bdMLabel").textContent = m + "m";
+        el("bdMCharge").textContent = fmtINR(mCharge);
+        el("bdTotal").textContent = fmtINR(total);
+
+        try { localStorage.setItem(KEYS.rate, String(rate)); } catch (_) {}
+        renderPresets();
+        renderFlash(rate);
+      }
+
+      // Mode switching
+      el("modeRangeBtn").onclick = () => {
+        timeMode = "range";
+        el("modeRangeBtn").classList.add("active");
+        el("modeDirectBtn").classList.remove("active");
+        el("rangeInputs").style.display = "";
+        el("directInputs").style.display = "none";
+        updateSessionPreview();
+      };
+      el("modeDirectBtn").onclick = () => {
+        timeMode = "direct";
+        el("modeDirectBtn").classList.add("active");
+        el("modeRangeBtn").classList.remove("active");
+        el("rangeInputs").style.display = "none";
+        el("directInputs").style.display = "";
+        updateSessionPreview();
+      };
+
+      ["startTime", "endTime", "directHours", "directMinutes"].forEach((id) => {
+        el(id).addEventListener("input", updateSessionPreview);
+      });
+
+      el("addSessionBtn").onclick = () => {
+        const mins = getSessionMins();
+        if (mins <= 0) { toast("Enter a valid duration"); return; }
+        const name = el("customerName").value.trim() || ("Customer " + (sessions.length + 1));
+        const phone = el("customerPhone").value.trim();
         sessions.push({
-          name: name,
-          phone: phone,
-          start: startTimeEl.value,
-          end: endTimeEl.value,
+          name,
+          phone,
+          directOnly: timeMode === "direct",
+          start: timeMode === "direct" ? "" : el("startTime").value,
+          end: timeMode === "direct" ? "" : el("endTime").value,
           minutes: mins
         });
         saveSessions();
         renderSessions();
-        showToast("Added " + name + " (" + formatDuration(mins) + ")");
-      }
+        toast("Added " + name);
+      };
 
-      function renderPresets() {
-        const currentRate = Math.max(0, Number(hourlyRateEl.value) || 0);
-        presetBarEl.innerHTML = "";
-        presets.forEach(function (rate) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "preset-pill" + (rate === currentRate ? " active" : "");
-          btn.textContent = formatINR(rate);
-          btn.addEventListener("click", function () {
-            hourlyRateEl.value = String(rate);
-            calculateCost();
-            showToast("Rate set to " + formatINR(rate) + "/hr");
-          });
-          presetBarEl.appendChild(btn);
-        });
-      }
-
-      function renderRateFlashcards(rate) {
-        flashcardRateNoteEl.textContent = "Tap any card to fill Block 2 • Rate: " + formatINR(rate) + "/hr";
-        flashcardGridEl.innerHTML = "";
-        FLASHCARD_MINUTES.forEach(function (mins) {
-          const card = document.createElement("button");
-          card.type = "button";
-          card.className = "flashcard" + (mins === 60 ? " featured" : "");
-
-          const t = document.createElement("div");
-          t.className = "fc-time";
-          t.textContent = mins === 60 ? "1 Hour" : (mins + " min");
-
-          const amt = document.createElement("div");
-          amt.className = "fc-amt";
-          amt.textContent = formatINR((rate / 60) * mins);
-
-          const hint = document.createElement("div");
-          hint.className = "fc-hint";
-          hint.textContent = "Tap to apply";
-
-          card.appendChild(t);
-          card.appendChild(amt);
-          card.appendChild(hint);
-
-          card.addEventListener("click", function () {
-            billHoursEl.value = String(Math.floor(mins / 60));
-            billMinutesEl.value = String(mins % 60);
-            calculateCost();
-            showToast("Filled " + (mins === 60 ? "1 hour" : mins + " minutes") + " into Billing");
-          });
-
-          flashcardGridEl.appendChild(card);
-        });
-      }
-
-      function calculateCost() {
-        const rate = Math.max(0, Number(hourlyRateEl.value) || 0);
-        const hours = Math.max(0, Math.floor(Number(billHoursEl.value) || 0));
-        let minutes = Math.max(0, Math.floor(Number(billMinutesEl.value) || 0));
-        if (minutes > 59) {
-          minutes = 59;
-          billMinutesEl.value = "59";
-        }
-
-        const perMin = rate / 60;
-        const hoursCharge = hours * rate;
-        const minutesCharge = minutes * perMin;
-        const total = hoursCharge + minutesCharge;
-
-        totalAmountEl.textContent = formatINR(total);
-        billTimeLabelEl.textContent = "For " + hours + "h " + minutes + "m at " + formatINR(rate) + "/hr";
-        perMinuteEl.textContent = formatINR(perMin, true) + " / min";
-        bdHoursLabelEl.textContent = hours + "h";
-        bdHoursChargeEl.textContent = formatINR(hoursCharge);
-        bdMinutesLabelEl.textContent = minutes + "m";
-        bdMinutesChargeEl.textContent = formatINR(minutesCharge);
-        bdGrandTotalEl.textContent = formatINR(total);
-
-        saveRate(rate);
-        renderPresets();
-        renderRateFlashcards(rate);
-      }
-
-      function useLastSessionTime() {
-        const mins = sessions.length > 0 ? sessions[sessions.length - 1].minutes : getCurrentSessionMinutes();
-        billHoursEl.value = String(Math.floor(mins / 60));
-        billMinutesEl.value = String(mins % 60);
-        calculateCost();
-        showToast("Synced " + formatDuration(mins) + " to Billing");
-      }
-
-      function useTotalHarvestTime() {
-        const totalMins = getTotalLoggedMinutes();
-        if (totalMins <= 0) {
-          showToast("No logged sessions yet — add one in Block 1");
-          return;
-        }
-        billHoursEl.value = String(Math.floor(totalMins / 60));
-        billMinutesEl.value = String(totalMins % 60);
-        calculateCost();
-        showToast("Synced total " + formatDuration(totalMins) + " to Billing");
-      }
-
-      function saveBillToList() {
-        const listIdx = Number(targetListSelectEl.value) || 0;
-        const rate = Math.max(0, Number(hourlyRateEl.value) || 0);
-        const hours = Math.max(0, Math.floor(Number(billHoursEl.value) || 0));
-        const minutes = Math.max(0, Math.floor(Number(billMinutesEl.value) || 0));
-        const totalMins = hours * 60 + minutes;
-        if (totalMins <= 0) {
-          showToast("Please enter hours or minutes first");
-          return;
-        }
-
-        const amount = Math.round(hours * rate + (minutes * rate) / 60);
-        const name = customerNameEl.value.trim() || "Walk-in Customer";
-        const phone = customerPhoneEl.value.trim();
-        const date = billDateEl.value || getTodayISO();
-
-        const bill = {
-          id: "bill_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-          date: date,
-          name: name,
-          phone: phone,
-          start: startTimeEl.value || "--:--",
-          end: endTimeEl.value || "--:--",
-          minutes: totalMins,
-          rate: rate,
-          amount: amount
-        };
-
-        if (!Array.isArray(lists[listIdx])) lists[listIdx] = [];
-        lists[listIdx].unshift(bill);
-        saveLists();
-        renderListDropdown();
-        showToast("Saved bill to " + listNames[listIdx] + "!");
-      }
-
-      function copyBill() {
-        const rate = Math.max(0, Number(hourlyRateEl.value) || 0);
-        const hours = Math.max(0, Math.floor(Number(billHoursEl.value) || 0));
-        const minutes = Math.max(0, Math.floor(Number(billMinutesEl.value) || 0));
-        const total = hours * rate + (minutes * rate) / 60;
-        const name = customerNameEl.value.trim();
-        const phone = customerPhoneEl.value.trim();
-        const date = billDateEl.value || getTodayISO();
-
-        let text = "Harvest Bill Summary\n";
-        text += "Date: " + date + "\n";
-        if (name) text += "Customer: " + name + "\n";
-        if (phone) text += "Phone: " + phone + "\n";
-        text += "Time: " + hours + "h " + minutes + "m\n";
-        text += "Rate: " + formatINR(rate) + " / hour\n";
-        text += "Total Amount: " + formatINR(total) + "\n";
-        text += "— HarvestCalx by Pandraju Charan";
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            showToast("Bill copied for WhatsApp / SMS!");
-          }).catch(function () {
-            fallbackCopy(text);
-          });
-        } else {
-          fallbackCopy(text);
-        }
-      }
-
-      function fallbackCopy(text) {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand("copy");
-          showToast("Bill copied for WhatsApp / SMS!");
-        } catch (err) {
-          showToast("Could not copy automatically");
-        }
-        document.body.removeChild(ta);
-      }
-
-      // Events
-      toggleDescEditorBtn.addEventListener("click", function () {
-        descInputEl.value = appDescriptionTextEl.textContent;
-        descEditorEl.classList.toggle("open");
-      });
-
-      cancelDescBtn.addEventListener("click", function () {
-        descEditorEl.classList.remove("open");
-      });
-
-      saveDescBtn.addEventListener("click", function () {
-        const val = descInputEl.value.trim() || DEFAULT_DESCRIPTION;
-        appDescriptionTextEl.textContent = val;
-        try { localStorage.setItem(STORAGE_KEYS.description, val); } catch (err) {}
-        descEditorEl.classList.remove("open");
-        showToast("Description updated!");
-      });
-
-      startTimeEl.addEventListener("input", updateCurrentSessionDisplay);
-      endTimeEl.addEventListener("input", updateCurrentSessionDisplay);
-      addSessionBtn.addEventListener("click", addSession);
-
-      clearSessionsBtn.addEventListener("click", function () {
-        if (sessions.length === 0) return;
+      el("clearSessionsBtn").onclick = () => {
+        if (!sessions.length) return;
         sessions = [];
         saveSessions();
         renderSessions();
-        showToast("Session log cleared");
-      });
+        toast("Log cleared");
+      };
 
-      hourlyRateEl.addEventListener("input", calculateCost);
-      billHoursEl.addEventListener("input", calculateCost);
-      billMinutesEl.addEventListener("input", calculateCost);
+      ["hourlyRate", "billHours", "billMinutes"].forEach((id) => el(id).addEventListener("input", calc));
 
-      resetRateBtn.addEventListener("click", function () {
-        hourlyRateEl.value = String(DEFAULT_RATE);
-        calculateCost();
-        showToast("Rate reset to ₹3,000/hr");
-      });
+      el("resetRateBtn").onclick = () => { el("hourlyRate").value = String(DEFAULT_RATE); calc(); toast("Reset to ₹3,000/hr"); };
 
-      useLastSessionBtn.addEventListener("click", useLastSessionTime);
-      useTotalTimeBtn.addEventListener("click", useTotalHarvestTime);
-      saveBillToListBtn.addEventListener("click", saveBillToList);
-      copyBillBtn.addEventListener("click", copyBill);
+      el("useLastBtn").onclick = () => {
+        const mins = sessions.length ? sessions[sessions.length - 1].minutes : getSessionMins();
+        el("billHours").value = String(Math.floor(mins / 60));
+        el("billMinutes").value = String(mins % 60);
+        calc();
+        toast("Synced " + fmtDur(mins));
+      };
 
-      togglePresetEditorBtn.addEventListener("click", function () {
-        presetInputEl.value = presets.join(", ");
-        presetEditorEl.classList.toggle("open");
-      });
+      el("useTotalBtn").onclick = () => {
+        const mins = totalLoggedMins();
+        if (!mins) { toast("No logged sessions yet"); return; }
+        el("billHours").value = String(Math.floor(mins / 60));
+        el("billMinutes").value = String(mins % 60);
+        calc();
+        toast("Synced total " + fmtDur(mins));
+      };
 
-      cancelPresetsBtn.addEventListener("click", function () {
-        presetEditorEl.classList.remove("open");
-      });
+      el("saveBillBtn").onclick = () => {
+        const idx = Number(el("listSelect").value) || 0;
+        const rate = Math.max(0, Number(el("hourlyRate").value) || 0);
+        const h = Math.max(0, Math.floor(Number(el("billHours").value) || 0));
+        const m = Math.max(0, Math.floor(Number(el("billMinutes").value) || 0));
+        const totalMins = h * 60 + m;
+        if (totalMins <= 0) { toast("Enter hours or minutes first"); return; }
 
-      savePresetsBtn.addEventListener("click", function () {
-        const parsed = presetInputEl.value
-          .split(",")
-          .map(function (s) { return Number(s.trim()); })
-          .filter(function (n) { return Number.isFinite(n) && n > 0; });
-        if (parsed.length === 0) {
-          showToast("Enter at least one valid rate");
-          return;
+        const isDirect = timeMode === "direct";
+        lists[idx].unshift({
+          id: "bill_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          date: el("billDate").value || todayISO(),
+          name: el("customerName").value.trim() || "Walk-in Customer",
+          phone: el("customerPhone").value.trim(),
+          directOnly: isDirect,
+          start: isDirect ? "" : (el("startTime").value || ""),
+          end: isDirect ? "" : (el("endTime").value || ""),
+          minutes: totalMins,
+          rate,
+          amount: Math.round(h * rate + (m * rate) / 60)
+        });
+        saveLists();
+        renderListSelect();
+        toast("Saved to " + listNames[idx]);
+      };
+
+      el("copyBillBtn").onclick = () => {
+        const rate = Math.max(0, Number(el("hourlyRate").value) || 0);
+        const h = Math.max(0, Math.floor(Number(el("billHours").value) || 0));
+        const m = Math.max(0, Math.floor(Number(el("billMinutes").value) || 0));
+        const total = h * rate + (m * rate) / 60;
+        const name = el("customerName").value.trim();
+        const phone = el("customerPhone").value.trim();
+        const date = el("billDate").value || todayISO();
+
+        let txt = "Harvest Bill Summary\nDate: " + date + "\n";
+        if (name) txt += "Customer: " + name + "\n";
+        if (phone) txt += "Phone: " + phone + "\n";
+        txt += "Time: " + h + "h " + m + "m\nRate: " + fmtINR(rate) + "/hr\nTotal: " + fmtINR(total) + "\n— HarvestCalx";
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => toast("Copied!")).catch(() => {});
         }
-        presets = Array.from(new Set(parsed)).sort(function (a, b) { return a - b; });
-        savePresets();
-        presetEditorEl.classList.remove("open");
-        renderPresets();
-        showToast("Presets saved!");
-      });
+      };
 
-      // Initialize
-      loadState();
-      updateCurrentSessionDisplay();
+      // Note & Presets drawers
+      el("toggleDescBtn").onclick = () => { el("descInput").value = el("appDesc").textContent; el("descDrawer").classList.toggle("open"); };
+      el("cancelDescBtn").onclick = () => el("descDrawer").classList.remove("open");
+      el("saveDescBtn").onclick = () => {
+        const v = el("descInput").value.trim();
+        if (v) { el("appDesc").textContent = v; try { localStorage.setItem(KEYS.desc, v); } catch (_) {} }
+        el("descDrawer").classList.remove("open");
+        toast("Note saved");
+      };
+
+      el("togglePresetBtn").onclick = () => { el("presetInput").value = presets.join(", "); el("presetDrawer").classList.toggle("open"); };
+      el("cancelPresetBtn").onclick = () => el("presetDrawer").classList.remove("open");
+      el("savePresetBtn").onclick = () => {
+        const vals = el("presetInput").value.split(",").map((x) => Number(x.trim())).filter((n) => Number.isFinite(n) && n > 0);
+        if (!vals.length) { toast("Enter valid rates"); return; }
+        presets = Array.from(new Set(vals)).sort((a, b) => a - b);
+        try { localStorage.setItem(KEYS.presets, JSON.stringify(presets)); } catch (_) {}
+        el("presetDrawer").classList.remove("open");
+        renderPresets();
+        toast("Presets saved");
+      };
+
+      load();
+      updateSessionPreview();
       renderSessions();
-      renderListDropdown();
-      calculateCost();
+      renderListSelect();
+      calc();
 
       if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("sw.js").catch(function () {});
-        });
+        window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
       }
     })();
   </script>
