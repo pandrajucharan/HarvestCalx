@@ -1,4 +1,4 @@
-const CACHE = "harvestcalx-v6-glass";
+const CACHE = "harvestcalx-v7-paid-perlist";
 const ASSETS = ["./", "./index.html", "./lists.html", "./manifest.json", "./logo.jpg"];
 
 self.addEventListener("install", (e) => {

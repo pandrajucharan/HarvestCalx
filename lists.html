@@ -17,7 +17,9 @@
       --hairline: rgba(65, 53, 28, 0.12);
       --ink: #252117; --muted: #655e4c;
       --accent: #c97a00; --accent-deep: #985900; --accent-soft: rgba(201, 122, 0, 0.14);
-      --olive: #3b4a24; --danger: #b42318; --danger-soft: rgba(180, 35, 24, 0.12);
+      --olive: #3b4a24;
+      --paid-bg: rgba(22, 101, 52, 0.14); --paid-fg: #166534;
+      --unpaid-bg: rgba(180, 35, 24, 0.13); --unpaid-fg: #b42318;
       --radius-xl: 28px; --radius-lg: 20px; --radius-md: 14px;
       --shadow: 0 14px 36px rgba(49, 38, 16, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
@@ -29,7 +31,7 @@
       background: linear-gradient(155deg, var(--bg-a) 0%, var(--bg-b) 100%);
       padding: 20px 14px 64px;
     }
-    .shell { max-width: 1000px; margin: 0 auto; }
+    .shell { max-width: 1020px; margin: 0 auto; }
     .glass {
       background: var(--glass); backdrop-filter: blur(22px) saturate(145%);
       -webkit-backdrop-filter: blur(22px) saturate(145%);
@@ -50,7 +52,7 @@
       font-weight: 700; cursor: pointer; text-align: center; font-family: inherit;
     }
     .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .tab small { display: block; font-size: 0.74rem; opacity: 0.88; margin-top: 2px; }
+    .tab small { display: block; font-size: 0.74rem; opacity: 0.9; margin-top: 2px; }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     button, .link-btn {
@@ -59,36 +61,54 @@
     }
     .btn-olive { background: var(--olive); color: #fff; }
     .btn-primary { background: var(--accent); color: #fff; }
-    .btn-soft { background: rgba(255,255,255,0.72); color: var(--olive); border: 1px solid var(--hairline); }
-    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-soft { background: rgba(255,255,255,0.75); color: var(--olive); border: 1px solid var(--hairline); }
+    .btn-paid { background: var(--paid-bg); color: var(--paid-fg); border: 1px solid rgba(22,101,52,0.28); }
+    .btn-unpaid { background: var(--unpaid-bg); color: var(--unpaid-fg); border: 1px solid rgba(180,35,24,0.28); }
 
     .drawer { display: none; margin-top: 12px; padding: 12px; border-radius: var(--radius-md); background: rgba(255,255,255,0.55); border: 1px solid var(--hairline); gap: 8px; flex-wrap: wrap; }
     .drawer.open { display: flex; }
 
-    input[type="search"], input[type="text"] {
-      width: 100%; padding: 12px 14px; border-radius: var(--radius-md);
+    input[type="search"], input[type="text"], select {
+      padding: 12px 14px; border-radius: var(--radius-md);
       border: 1px solid var(--hairline); background: var(--glass-strong); font-size: 0.96rem; font-family: inherit;
     }
+    input[type="search"] { width: 100%; }
 
     .search-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-    @media (min-width: 620px) { .search-bar { flex-direction: row; align-items: center; } }
+    @media (min-width: 680px) { .search-bar { flex-direction: row; align-items: center; } }
 
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    .stat { background: rgba(255,255,255,0.56); border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; text-align: center; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+    .stat { background: rgba(255,255,255,0.58); border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; text-align: center; }
     .stat small { display: block; font-size: 0.74rem; color: var(--muted); }
-    .stat strong { font-size: 1.15rem; color: var(--olive); }
-    .stat strong.gold { color: var(--accent-deep); }
+    .stat strong { font-size: 1.12rem; color: var(--olive); }
+    .stat strong.paid { color: var(--paid-fg); }
+    .stat strong.unpaid { color: var(--unpaid-fg); }
 
-    .bill { background: rgba(255,255,255,0.62); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; }
-    .bill-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .bill { background: rgba(255,255,255,0.64); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; }
+    .bill-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; align-items: flex-start; flex-wrap: wrap; }
     .bill-name { font-size: 1.04rem; font-weight: 800; color: var(--olive); }
     .bill-amt { font-size: 1.2rem; font-weight: 800; color: var(--accent-deep); }
     .bill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 12px; font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
-    .tag { display: inline-block; background: var(--accent-soft); color: var(--accent-deep); border-radius: 999px; padding: 2px 8px; font-size: 0.72rem; font-weight: 700; margin-left: 6px; }
-    .empty { text-align: center; color: var(--muted); padding: 28px 8px; }
 
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; margin-left: 8px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .status-pill.paid { background: var(--paid-bg); color: var(--paid-fg); border: 1px solid rgba(22,101,52,0.28); }
+    .status-pill.unpaid { background: var(--unpaid-bg); color: var(--unpaid-fg); border: 1px solid rgba(180,35,24,0.28); }
+    .tag { display: inline-block; background: var(--accent-soft); color: var(--accent-deep); border-radius: 999px; padding: 2px 8px; font-size: 0.72rem; font-weight: 700; margin-left: 6px; }
+
+    .empty { text-align: center; color: var(--muted); padding: 28px 8px; }
     .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: rgba(37,33,23,0.92); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 999; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(25,20,10,0.45); backdrop-filter: blur(6px); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 440px; border-radius: var(--radius-xl); padding: 22px; background: var(--glass-strong); border: 1px solid var(--glass-border); box-shadow: var(--shadow); }
+    .modal h3 { margin: 0 0 8px; color: var(--olive); }
+    .modal p { margin: 0 0 14px; font-size: 0.88rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -98,7 +118,7 @@
         <img src="logo.jpg" alt="HarvestCalx" />
         <div>
           <h1>Saved Customer Lists</h1>
-          <span>OriginOS Glass • Private Device Backup</span>
+          <span>Per-List Export/Import • Paid / Unpaid Tracking</span>
         </div>
       </div>
       <a href="index.html" class="link-btn btn-olive">&larr; Calculator</a>
@@ -109,13 +129,13 @@
       <div class="btn-row" style="justify-content: space-between;">
         <div class="btn-row">
           <button type="button" class="btn-soft" id="toggleRenameBtn">Edit List Name</button>
-          <button type="button" class="btn-soft" id="exportJsonBtn">Export Private Backup (.json)</button>
+          <button type="button" class="btn-primary" id="exportThisBtn">Export This List (.json)</button>
           <label class="link-btn btn-soft" style="cursor:pointer;">
-            Import Backup
-            <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" />
+            Import Into This List
+            <input type="file" id="importThisInput" accept="application/json,.json" style="display:none;" />
           </label>
         </div>
-        <button type="button" class="btn-danger" id="clearListBtn">Clear List</button>
+        <button type="button" class="btn-unpaid" id="clearListBtn">Clear List</button>
       </div>
       <div class="drawer" id="renameDrawer">
         <input type="text" id="renameInput" placeholder="New list name" style="flex:1 1 200px;" />
@@ -127,6 +147,11 @@
     <section class="glass">
       <div class="search-bar">
         <input type="search" id="searchInput" placeholder="Search customer name or phone number..." />
+        <select id="statusFilter">
+          <option value="all">All (Paid &amp; Unpaid)</option>
+          <option value="unpaid">Unpaid only</option>
+          <option value="paid">Paid only</option>
+        </select>
         <label style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:0.86rem;color:var(--muted);">
           <input type="checkbox" id="allListsChk" checked /> All 4 lists
         </label>
@@ -134,12 +159,26 @@
 
       <div class="stats">
         <div class="stat"><small>Bills</small><strong id="sCount">0</strong></div>
+        <div class="stat"><small>Unpaid Total</small><strong class="unpaid" id="sUnpaid">₹0</strong></div>
+        <div class="stat"><small>Paid Total</small><strong class="paid" id="sPaid">₹0</strong></div>
         <div class="stat"><small>Total Time</small><strong id="sTime">0h 0m</strong></div>
-        <div class="stat"><small>Total Amount</small><strong class="gold" id="sAmt">₹0</strong></div>
       </div>
 
       <div id="billsWrap"></div>
     </section>
+  </div>
+
+  <!-- Import Mode Modal -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal">
+      <h3 id="modalTitle">Import Into Active List</h3>
+      <p id="modalDesc">Choose how to apply the imported bills into this list.</p>
+      <div class="btn-row" style="flex-direction: column; align-items: stretch;">
+        <button type="button" class="btn-primary" id="mergeImportBtn">Merge / Append to This List (Keep Existing)</button>
+        <button type="button" class="btn-olive" id="replaceImportBtn">Replace This List Only</button>
+        <button type="button" class="btn-soft" id="cancelImportBtn">Cancel</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -151,18 +190,39 @@
       let lists = [[], [], [], []];
       let active = 0;
       let timer = null;
+      let pendingImport = null;
 
       const el = (id) => document.getElementById(id);
       const fmtINR = (n) => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
       const fmtDur = (m) => { const v = Math.max(0, Math.round(m)); return Math.floor(v / 60) + "h " + (v % 60) + "m"; };
-      const toast = (msg) => { const t = el("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(timer); timer = setTimeout(() => t.classList.remove("show"), 2200); };
+      const toast = (msg) => { const t = el("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(timer); timer = setTimeout(() => t.classList.remove("show"), 2300); };
+
+      const isPaid = (b) => Boolean(b && b.paid === true); // Default is UNPAID
+
+      function normalizeBill(b) {
+        return {
+          id: b.id || ("bill_" + Date.now() + "_" + Math.floor(Math.random() * 10000)),
+          date: b.date || "",
+          name: b.name || "Walk-in Customer",
+          phone: b.phone || "",
+          directOnly: Boolean(b.directOnly),
+          start: b.directOnly ? "" : (b.start || ""),
+          end: b.directOnly ? "" : (b.end || ""),
+          minutes: Math.max(0, Number(b.minutes) || 0),
+          rate: Math.max(0, Number(b.rate) || 0),
+          amount: Math.max(0, Math.round(Number(b.amount) || 0)),
+          paid: b.paid === true // Explicitly default unpaid
+        };
+      }
 
       function load() {
         try {
           const ln = JSON.parse(localStorage.getItem(KEYS.listNames) || "null");
-          if (Array.isArray(ln) && ln.length === 4) listNames = ln;
+          if (Array.isArray(ln) && ln.length === 4) listNames = ln.map((x, i) => (String(x || "").trim() || ("List " + (i + 1))));
           const l = JSON.parse(localStorage.getItem(KEYS.lists) || "null");
-          if (Array.isArray(l) && l.length === 4) lists = l.map((a) => (Array.isArray(a) ? a : []));
+          if (Array.isArray(l) && l.length === 4) {
+            lists = l.map((arr) => (Array.isArray(arr) ? arr.map(normalizeBill) : []));
+          }
         } catch (_) {}
       }
       const saveNames = () => { try { localStorage.setItem(KEYS.listNames, JSON.stringify(listNames)); } catch (_) {} };
@@ -172,10 +232,11 @@
         const w = el("tabs");
         w.innerHTML = "";
         for (let i = 0; i < 4; i++) {
+          const unpaidCount = (lists[i] || []).filter((b) => !isPaid(b)).length;
           const b = document.createElement("button");
           b.type = "button";
           b.className = "tab" + (i === active ? " active" : "");
-          b.innerHTML = listNames[i] + "<small>" + lists[i].length + " bills</small>";
+          b.innerHTML = listNames[i] + "<small>" + lists[i].length + " bills • " + unpaidCount + " unpaid</small>";
           b.onclick = () => { active = i; el("renameDrawer").classList.remove("open"); renderTabs(); renderBills(); };
           w.appendChild(b);
         }
@@ -183,33 +244,48 @@
 
       function renderBills() {
         const q = el("searchInput").value.trim().toLowerCase();
+        const statusFilter = el("statusFilter").value;
         const all = Boolean(q && el("allListsChk").checked);
         const matches = [];
+
         for (let i = 0; i < 4; i++) {
           if (!all && i !== active) continue;
           (lists[i] || []).forEach((bill, idx) => {
+            const paid = isPaid(bill);
+            if (statusFilter === "paid" && !paid) return;
+            if (statusFilter === "unpaid" && paid) return;
             if (!q || (bill.name || "").toLowerCase().includes(q) || (bill.phone || "").toLowerCase().includes(q)) {
               matches.push({ bill, li: i, bi: idx });
             }
           });
         }
 
+        const unpaidSum = matches.filter((x) => !isPaid(x.bill)).reduce((s, x) => s + (Number(x.bill.amount) || 0), 0);
+        const paidSum = matches.filter((x) => isPaid(x.bill)).reduce((s, x) => s + (Number(x.bill.amount) || 0), 0);
+        const timeSum = matches.reduce((s, x) => s + (Number(x.bill.minutes) || 0), 0);
+
         el("sCount").textContent = String(matches.length);
-        el("sTime").textContent = fmtDur(matches.reduce((s, x) => s + (Number(x.bill.minutes) || 0), 0));
-        el("sAmt").textContent = fmtINR(matches.reduce((s, x) => s + (Number(x.bill.amount) || 0), 0));
+        el("sUnpaid").textContent = fmtINR(unpaidSum);
+        el("sPaid").textContent = fmtINR(paidSum);
+        el("sTime").textContent = fmtDur(timeSum);
 
         const wrap = el("billsWrap");
         if (!matches.length) {
-          wrap.innerHTML = '<div class="empty">' + (q ? "No matching bills found." : "No bills saved in " + listNames[active] + ".") + "</div>";
+          wrap.innerHTML = '<div class="empty">No bills match the current view in ' + listNames[active] + '.</div>';
           return;
         }
         wrap.innerHTML = "";
+
         matches.forEach(({ bill: b, li, bi }) => {
+          const paid = isPaid(b);
           const card = document.createElement("div");
           card.className = "bill";
           const timeText = b.directOnly ? "Direct total (no start/end)" : ((b.start || "--:--") + " – " + (b.end || "--:--"));
+          const statusText = paid ? "PAID" : "UNPAID";
+
           card.innerHTML =
             '<div class="bill-top"><div><span class="bill-name">' + (b.name || "Walk-in") + '</span>' +
+            '<span class="status-pill ' + (paid ? "paid" : "unpaid") + '">' + statusText + '</span>' +
             (all ? '<span class="tag">' + listNames[li] + '</span>' : '') +
             '</div><div class="bill-amt">' + fmtINR(b.amount) + '</div></div>' +
             '<div class="bill-grid">' +
@@ -221,28 +297,43 @@
 
           const row = document.createElement("div");
           row.className = "btn-row";
+
+          const togglePaidBtn = document.createElement("button");
+          togglePaidBtn.type = "button";
+          togglePaidBtn.className = paid ? "btn-unpaid" : "btn-paid";
+          togglePaidBtn.textContent = paid ? "Mark as Unpaid" : "Mark as Paid";
+          togglePaidBtn.onclick = () => {
+            lists[li][bi].paid = !paid;
+            saveLists();
+            renderTabs();
+            renderBills();
+            toast(lists[li][bi].paid ? "Marked PAID" : "Marked UNPAID");
+          };
+
           const copyBtn = document.createElement("button");
           copyBtn.type = "button";
           copyBtn.className = "btn-soft";
           copyBtn.textContent = "Copy Bill";
           copyBtn.onclick = () => {
-            const txt = "Harvest Bill (" + listNames[li] + ")\nDate: " + (b.date || "-") + "\nCustomer: " + (b.name || "Walk-in") +
-              (b.phone ? "\nPhone: " + b.phone : "") + "\nTime: " + timeText + " (" + fmtDur(b.minutes) + ")\nAmount: " + fmtINR(b.amount);
+            const txt = "Harvest Bill (" + listNames[li] + ")\nStatus: " + statusText + "\nDate: " + (b.date || "-") +
+              "\nCustomer: " + (b.name || "Walk-in") + (b.phone ? "\nPhone: " + b.phone : "") +
+              "\nTime: " + timeText + " (" + fmtDur(b.minutes) + ")\nAmount: " + fmtINR(b.amount);
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast("Copied!")).catch(() => {});
           };
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
-          delBtn.className = "btn-danger";
+          delBtn.className = "btn-unpaid";
           delBtn.textContent = "Delete";
           delBtn.onclick = () => { lists[li].splice(bi, 1); saveLists(); renderTabs(); renderBills(); toast("Deleted"); };
 
-          row.append(copyBtn, delBtn);
+          row.append(togglePaidBtn, copyBtn, delBtn);
           card.appendChild(row);
           wrap.appendChild(card);
         });
       }
 
+      // Rename & Clear
       el("toggleRenameBtn").onclick = () => { el("renameInput").value = listNames[active]; el("renameDrawer").classList.toggle("open"); };
       el("cancelRenameBtn").onclick = () => el("renameDrawer").classList.remove("open");
       el("saveRenameBtn").onclick = () => {
@@ -250,40 +341,89 @@
         if (!v) { toast("Name required"); return; }
         listNames[active] = v; saveNames(); el("renameDrawer").classList.remove("open"); renderTabs(); renderBills(); toast("Renamed");
       };
-      el("clearListBtn").onclick = () => { if (!lists[active].length) return; lists[active] = []; saveLists(); renderTabs(); renderBills(); toast("Cleared"); };
+      el("clearListBtn").onclick = () => { if (!lists[active].length) return; lists[active] = []; saveLists(); renderTabs(); renderBills(); toast("Cleared " + listNames[active]); };
+
       el("searchInput").addEventListener("input", renderBills);
+      el("statusFilter").addEventListener("change", renderBills);
       el("allListsChk").addEventListener("change", renderBills);
 
-      // Private JSON Backup Export / Import
-      el("exportJsonBtn").onclick = () => {
-        const payload = JSON.stringify({ app: "HarvestCalx", version: 6, exportedAt: new Date().toISOString(), listNames, lists }, null, 2);
+      // Export THIS single list separately
+      el("exportThisBtn").onclick = () => {
+        const safeName = (listNames[active] || ("List-" + (active + 1))).replace(/[^a-zA-Z0-9_-]+/g, "_");
+        const payload = JSON.stringify({
+          app: "HarvestCalx",
+          version: 7,
+          scope: "single_list",
+          listIndex: active + 1,
+          listName: listNames[active],
+          exportedAt: new Date().toISOString(),
+          bills: (lists[active] || []).map(normalizeBill)
+        }, null, 2);
         const blob = new Blob([payload], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "HarvestCalx-Private-Backup.json";
+        a.download = "HarvestCalx-" + safeName + ".json";
         a.click();
         URL.revokeObjectURL(url);
-        toast("Backup exported");
+        toast("Exported " + listNames[active]);
       };
 
-      el("importJsonInput").onchange = (e) => {
+      // Import strictly into ACTIVE list (with Merge vs Replace choice)
+      el("importThisInput").onchange = (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const data = JSON.parse(String(reader.result || "{}"));
-            if (!Array.isArray(data.lists) || data.lists.length !== 4) { toast("Invalid backup file"); return; }
-            lists = data.lists.map((a) => (Array.isArray(a) ? a : []));
-            if (Array.isArray(data.listNames) && data.listNames.length === 4) listNames = data.listNames;
-            saveLists(); saveNames(); renderTabs(); renderBills();
-            toast("Backup imported");
-          } catch (_) { toast("Could not read JSON"); }
+            const raw = JSON.parse(String(reader.result || "{}"));
+            let incomingBills = [];
+            let incomingName = "";
+
+            if (Array.isArray(raw.bills)) {
+              incomingBills = raw.bills.map(normalizeBill);
+              incomingName = raw.listName ? String(raw.listName).trim() : "";
+            } else if (Array.isArray(raw)) {
+              incomingBills = raw.map(normalizeBill);
+            } else if (Array.isArray(raw.lists) && raw.lists.length === 4) {
+              // Legacy full-backup compatibility: only take the matching listIndex or active list
+              const pickIdx = (typeof raw.listIndex === "number" && raw.listIndex >= 0 && raw.listIndex < 4) ? raw.listIndex : active;
+              incomingBills = (raw.lists[pickIdx] || []).map(normalizeBill);
+            } else {
+              toast("Invalid list JSON file");
+              return;
+            }
+
+            pendingImport = { bills: incomingBills, name: incomingName };
+            el("modalTitle").textContent = "Import Into " + listNames[active];
+            el("modalDesc").textContent = "Found " + incomingBills.length + " bill(s)" + (incomingName ? (' from "' + incomingName + '"') : "") + ". Save strictly into " + listNames[active] + ":";
+            el("importModal").classList.add("open");
+          } catch (_) {
+            toast("Could not read JSON file");
+          }
         };
         reader.readAsText(file);
         e.target.value = "";
       };
+
+      function applyImport(mode) {
+        if (!pendingImport) return;
+        if (mode === "replace") {
+          lists[active] = pendingImport.bills.slice();
+        } else {
+          lists[active] = pendingImport.bills.concat(lists[active] || []);
+        }
+        saveLists();
+        pendingImport = null;
+        el("importModal").classList.remove("open");
+        renderTabs();
+        renderBills();
+        toast((mode === "replace" ? "Replaced " : "Merged into ") + listNames[active]);
+      }
+
+      el("mergeImportBtn").onclick = () => applyImport("merge");
+      el("replaceImportBtn").onclick = () => applyImport("replace");
+      el("cancelImportBtn").onclick = () => { pendingImport = null; el("importModal").classList.remove("open"); };
 
       load();
       renderTabs();
